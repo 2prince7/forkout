@@ -8,6 +8,7 @@ import { todayScreen } from './screens/today.js';
 import { programsScreen, itemSummary } from './screens/programs.js';
 import { exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
+import { historyScreen, pointAtChart } from './screens/history.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
 import { keepScreenOn } from './device.js';
@@ -18,8 +19,9 @@ const view = () => state.view;
 const TABS = [
   ['today', 'Oggi', '<path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/>'],
   ['programs', 'Schede', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
+  ['history', 'Storico', '<path d="M3 20h18M5 15l5-5 4 3 6-8"/>'],
 ];
-const SCREENS = { today: todayScreen, programs: programsScreen, workout: workoutScreen, finish: finishScreen };
+const SCREENS = { today: todayScreen, programs: programsScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
 let lastPlace = '';
 function render() {
   const place = [view().screen, view().segment, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
@@ -80,9 +82,14 @@ const actions = {
     db.auth.signOut({ scope: 'local' });
   },
   retry() { start(); return false; }, // false = do not redraw now
-  go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '' }); },
+  go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
   segment({ id }) { Object.assign(view(), { segment: id, exerciseId: null, search: '', group: '' }); },
   chooseToday({ id }) { view().todayId = id; },
+
+  // History
+  loadHistory() { loadHistory(); },
+  openSession({ id }) { view().sessionId = view().sessionId === id ? null : id; },
+  showAllSessions() { view().allSessions = true; },
 
   // Programs
   newProgram() {
@@ -219,7 +226,7 @@ const actions = {
     view().screen = 'today';
     toast('Allenamento eliminato', () => { state.workout = discarded; view().screen = 'finish'; training.saveWorkout(); render(); });
   },
-  sendWaiting() { sendWaiting().then(sent => { toast(sent ? 'Allenamenti inviati' : 'Ancora nessuna connessione'); render(); }); },
+  sendWaiting() { sendWaiting().then(sent => { toast(sent ? 'Allenamenti inviati' : 'Ancora nessuna connessione'); if (view().screen === 'history') loadHistory(); render(); }); },
 };
 
 document.addEventListener('click', event => {
@@ -252,6 +259,7 @@ const fields = {
     if (column === 'duration') $('[data-action=startHold]').textContent = `Avvia ${value} secondi`;
   },
   change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
+  chartExercise(input) { view().chartId = input.value; render(); },
   programName(input) { rename(input, openProgram(), 'program'); },
   dayName(input) { rename(input, openDay(), 'program_day'); },
   rest(input) {
@@ -310,6 +318,10 @@ document.addEventListener('input', event => {
   view().search = event.target.value;
   $('#exercise-list').innerHTML = exerciseList();
 });
+
+// The chart follows the finger.
+for (const type of ['pointerdown', 'pointermove'])
+  document.addEventListener(type, event => { if (event.target.closest('#chart')) pointAtChart(event); });
 
 // ---------- Forms ----------
 const forms = {
@@ -395,6 +407,23 @@ document.addEventListener('visibilitychange', () => {
   sendQuietly();
 });
 
+// ---------- History ----------
+// Read every time the screen opens. Meanwhile, or without signal, the last one read stays visible.
+async function loadHistory() {
+  const { userId } = state;
+  state.historyFailed = false;
+  try {
+    if (!navigator.onLine) throw new Error('No connection'); // no need to wait for the retries
+    const history = await Promise.race([db.loadHistory(), failAfter(10000)]);
+    if (state.userId === userId) state.history = history;
+  } catch (error) {
+    console.error(error);
+    state.historyFailed = true;
+    if (state.history) toast('Senza connessione: lo storico potrebbe non essere aggiornato');
+  }
+  if (view().screen === 'history') render();
+}
+
 // ---------- Startup ----------
 const cacheData = () => {
   const { userId, exercises, programs, nextDayId } = state;
@@ -445,7 +474,7 @@ db.onSaveError(async error => {
 db.auth.onAuthStateChange((event, session) => {
   const userId = session?.user.id ?? (event === 'SIGNED_OUT' ? null : db.storedUserId());
   if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null });
+  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null, history: null });
   resetView();
   if (userId) {
     training.restoreWorkout(userId);

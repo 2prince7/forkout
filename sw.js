@@ -5,7 +5,7 @@ const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2',
   'icons/icon-180.png', 'icons/icon-192.png',
   'js/vendor/supabase.js', 'js/app.js', 'js/config.js', 'js/db.js', 'js/device.js', 'js/load-drawing.js', 'js/state.js', 'js/storage.js', 'js/ui.js', 'js/workout.js',
-  'js/screens/exercises.js', 'js/screens/login.js', 'js/screens/programs.js', 'js/screens/today.js', 'js/screens/workout.js'];
+  'js/screens/exercises.js', 'js/screens/history.js', 'js/screens/login.js', 'js/screens/programs.js', 'js/screens/today.js', 'js/screens/workout.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));

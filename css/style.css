@@ -156,3 +156,19 @@ h3 .small { font: 14px Barlow, sans-serif; margin-left: 10px; }
 .change input { width: 26px; height: 26px; min-height: 0; flex: none; accent-color: var(--red); }
 .change > span:nth-child(2) { flex: 1; }
 .change .num { font-size: 22px; flex: none; }
+
+/* ---------- History ---------- */
+.weight-now { margin-top: 18px; }
+.weight-now .num { font-size: 52px; margin-right: 6px; }
+.weight-now b { color: var(--red-text); }
+#chart { margin-top: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#chart svg { display: block; width: 100%; overflow: visible; }
+#chart text { font: 14px Barlow, sans-serif; fill: var(--dim); }
+#chart .chosen { font-weight: 600; fill: var(--ink); }
+#chart .when { font-weight: 400; fill: var(--dim); }
+#chart .grid { stroke: var(--line); }
+#chart .cross { stroke: var(--dim); }
+#chart polyline { fill: none; stroke: var(--red-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#chart circle { fill: var(--red-text); stroke: var(--bg); stroke-width: 2; }
+.done-exercise { padding: 6px 0; }
+.done-exercise .small { display: block; }

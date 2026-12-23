@@ -40,6 +40,22 @@ export async function loadAll() {
   return { exercises, programs, nextDayId: next?.id ?? null };
 }
 
+// Finished workouts, the latest first: session → exercises in the order they were done → sets
+export async function loadHistory() {
+  const sessions = await run(client.from('workout_session').select(`id, started_at, ended_at, day:program_day(name),
+    sets:workout_set(exercise_id, set_number, reps, duration_sec, weight_kg, performed_at)`)
+    .not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(300));
+  return sessions.map(({ id, started_at, ended_at, day, sets }) => {
+    const exercises = new Map(), startedAt = Date.parse(started_at);
+    for (const set of sets.sort((a, b) => Date.parse(a.performed_at) - Date.parse(b.performed_at))) {
+      if (!exercises.has(set.exercise_id)) exercises.set(set.exercise_id, { id: set.exercise_id, sets: [] });
+      exercises.get(set.exercise_id).sets.push(set);
+    }
+    for (const exercise of exercises.values()) exercise.sets.sort((a, b) => a.set_number - b.set_number);
+    return { id, name: day?.name, startedAt, minutes: Math.max(1, Math.round((Date.parse(ended_at) - startedAt) / 60000)), exercises: [...exercises.values()] };
+  });
+}
+
 // ---------- Saves ----------
 // Queued one after the other, so they arrive in the order they were made.
 let queue = Promise.resolve();

@@ -4,7 +4,7 @@ export const MUSCLE_GROUPS = ['Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti
 export const EQUIPMENT = ['Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
 
 const emptyView = () => ({
-  screen: 'today',       // today | programs | workout | finish
+  screen: 'today',       // today | programs | history | workout | finish
   segment: 'programs',   // programs | exercises
   todayId: null,         // day chosen on the Today screen
   programId: null,       // open program
@@ -14,9 +14,12 @@ const emptyView = () => ({
   pickedId: null,        // chosen exercise, to be configured
   exerciseId: null,      // open catalog exercise
   search: '', group: '', // catalog filters
+  chartId: null,         // exercise of the weight chart
+  sessionId: null,       // open past workout
+  allSessions: false,    // show the whole list of past workouts
 });
 
-export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, userId: null, workout: null, waiting: 0, view: emptyView() };
+export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, userId: null, workout: null, waiting: 0, history: null, historyFailed: false, view: emptyView() };
 export const resetView = () => { state.view = emptyView(); };
 
 export const activeProgram = () => state.programs.find(p => p.is_active);
