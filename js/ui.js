@@ -19,12 +19,16 @@ export function readNumber(text, { min = 0, max = 9999, integer = true } = {}) {
   return value >= min && value <= max ? value : undefined;
 }
 
-// "4 × 8", "3 × 8–10", "3 × 60 s"
+// "4 × 8", "3 × 8–10", "3 × 60 s". Sets that change are grouped: "2 × 7 + 1 × 6"
 export function describeSets(sets) {
   if (!sets.length) return 'Nessuna serie';
   const one = s => s.duration_sec ? `${s.duration_sec} s` : s.reps_max ? `${s.reps_min}–${s.reps_max}` : `${s.reps_min}`;
-  const kinds = [...new Set(sets.map(one))];
-  return `${sets.length} × ${kinds.length === 1 ? kinds[0] : kinds.join('/')}`;
+  const groups = [];
+  for (const text of sets.map(one)) {
+    if (groups.at(-1)?.text === text) groups.at(-1).count++;
+    else groups.push({ text, count: 1 });
+  }
+  return groups.map(g => `${g.count} × ${g.text}`).join(' + ');
 }
 
 // "60 kg", "60–70 kg", or empty for bodyweight
