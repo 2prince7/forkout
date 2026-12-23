@@ -244,8 +244,9 @@ const PERFORMED = { reps: { min: 0, max: 999 }, duration: { min: 1, max: 7200 },
 
 const fields = {
   performed(input) {
-    const set = training.currentSet(), { column } = input.dataset, value = readNumber(input.value, PERFORMED[column]);
-    if (value === undefined) return reject(input, String(set[column]).replace('.', ','), 'Numero non valido');
+    const set = training.currentSet(), { column } = input.dataset;
+    const value = column === 'weight' && !input.value.trim() ? null : readNumber(input.value, PERFORMED[column]);
+    if (value === undefined) return reject(input, String(set[column] ?? '').replace('.', ','), 'Numero non valido');
     set[column] = value;
     training.saveWorkout();
     if (column === 'weight') $('#load').innerHTML = loadHtml();

@@ -10,8 +10,11 @@ const PLATES = [
 const svg = content => `<svg viewBox="0 0 360 140" aria-hidden="true">${content}</svg>`;
 
 // Returns { drawing, caption }, or null when there is nothing to draw.
+// Without a weight it draws the empty equipment, taking the same space: if the
+// drawing appeared only later, the buttons below would move under the finger.
 export function loadDrawing(equipment, weight) {
-  if (weight == null) return null;
+  const empty = { Bilanciere: () => svg(bar()), Manubri: () => dumbbells(0).drawing, Macchina: () => stack(0).drawing, Cavi: () => stack(0).drawing }[equipment];
+  if (weight == null) return empty ? { drawing: empty(), caption: 'Scrivi il peso che usi' } : null;
   if (equipment === 'Bilanciere') return barbell(weight);
   if (equipment === 'Manubri') return dumbbells(weight);
   if (equipment === 'Macchina' || equipment === 'Cavi') return stack(weight);
@@ -53,7 +56,7 @@ function dumbbells(weight) {
 }
 
 function stack(weight) {
-  const slabKg = weight > 100 ? 10 : 5, lifted = Math.max(1, Math.min(20, Math.ceil(weight / slabKg))), pin = 8 + (lifted - 1) * 6.5;
+  const slabKg = weight > 100 ? 10 : 5, lifted = Math.min(20, Math.ceil(weight / slabKg)), pin = 8 + Math.max(0, lifted - 1) * 6.5;
   const slabs = Array.from({ length: 20 }, (_, i) =>
     `<rect x="110" y="${8 + i * 6.5}" width="140" height="5.3" rx="1.5" fill="${i < lifted ? '#d3271f' : 'var(--slab)'}"/>`).join('');
   return {

@@ -28,17 +28,19 @@ export function loadHtml() {
 }
 
 function openSet(set, index, exercise) {
+  // bodyweight exercises hide the weight until it is asked for
+  const hideWeight = set.weight == null && (exercise.equipment === 'Corpo libero' || !!set.duration);
   const timed = !!set.duration, step = exercise.equipment === 'Manubri' ? 1 : 2.5;
   if (workout().hold) return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}</h3>
     <p class="num" id="hold-time"></p><button class="main" data-action="stopHold">Ferma e registra</button></div>`;
   const stepper = (field, label, value, by, mode) => `<div><label class="dim small" for="${field}">${label}</label><div class="stepper">
     <button data-action="step" data-column="${field}" data-by="${-by}" aria-label="${label}, diminuisci">−</button>
-    <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" value="${value}">
+    <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" placeholder="–" value="${value}">
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
   return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
-    <div class="steppers">${set.weight == null ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
+    <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric') : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
-    ${set.weight == null ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
+    ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
     <button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${set.duration} secondi` : 'Serie fatta'}</button></div>`;
 }
 
