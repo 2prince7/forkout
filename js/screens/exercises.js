@@ -1,0 +1,51 @@
+// Catalogo esercizi: ricerca, modifica, archiviazione, nuovo esercizio.
+import { state, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
+import { esc } from '../ui.js';
+
+const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
+
+const filters = () => `
+  <label class="field">Cerca<input id="search" type="search" autocomplete="off" placeholder="es. panca" value="${esc(state.view.search)}"></label>
+  <label class="field">Gruppo muscolare<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label>
+  <ul class="rows" id="exercise-list" style="margin:10px 0 24px">${exerciseList()}</ul>`;
+
+export const exercisePicker = filters;
+
+export const exercisesScreen = () => `${filters()}
+  <h2>Nuovo esercizio</h2>
+  <form data-form="newExercise">
+    <label class="field">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="field">Gruppo<select id="new-group">${options(MUSCLE_GROUPS)}</select></label>
+      <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
+    </div>
+    <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
+  </form>`;
+
+export function exerciseList() {
+  const { search, group, picking } = state.view, text = search.trim().toLowerCase();
+  const found = state.exercises
+    .filter(e => (!picking || !e.archived_at) && (!group || e.muscle_group === group) && e.name.toLowerCase().includes(text))
+    .sort((a, b) => !!a.archived_at - !!b.archived_at
+      || MUSCLE_GROUPS.indexOf(a.muscle_group) - MUSCLE_GROUPS.indexOf(b.muscle_group)
+      || a.name.localeCompare(b.name, 'it'));
+  return found.map(e => {
+    const details = [e.muscle_group, e.equipment, e.archived_at && 'Archiviato'].filter(Boolean).map(esc).join(' · ');
+    const label = `<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span></span>`;
+    if (picking) return `<li>${label}<button class="ghost" data-action="pick" data-id="${e.id}">Scegli</button></li>`;
+    const open = state.view.exerciseId === e.id;
+    return `<li class="fold"><button data-action="openExercise" data-id="${e.id}" aria-expanded="${open}">${label}<span aria-hidden="true">${open ? '⌃' : '›'}</span></button>${open ? editor(e) : ''}</li>`;
+  }).join('') || '<li>Nessun esercizio trovato.</li>';
+}
+
+const editor = e => `<div>
+  <label class="field" style="margin-top:0">Nome<input id="edit-name" data-field="exercise" data-column="name" maxlength="80" value="${esc(e.name)}"></label>
+  <div class="grid2">
+    <label class="field">Gruppo<select id="edit-group" data-field="exercise" data-column="muscle_group">${options(MUSCLE_GROUPS, e.muscle_group)}</select></label>
+    <label class="field">Attrezzo<select id="edit-equipment" data-field="exercise" data-column="equipment">${options(EQUIPMENT, e.equipment)}</select></label>
+  </div>
+  <label class="field">Note<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
+  <div class="actions" style="flex-wrap:nowrap;justify-content:space-between">
+    <p class="dim small">${e.archived_at ? 'Non compare quando componi una scheda.' : 'Se lo archivi resta nelle schede e nello storico, ma non lo trovi più tra quelli da aggiungere.'}</p>
+    <button class="link" data-action="toggleArchive" data-id="${e.id}">${e.archived_at ? 'Riattiva' : 'Archivia'}</button>
+  </div></div>`;

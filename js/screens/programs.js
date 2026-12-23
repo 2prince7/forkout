@@ -1,0 +1,95 @@
+// Schede: elenco dei giorni, modifica di un giorno, aggiunta di un esercizio.
+import { state, openProgram, openDay, exerciseById } from '../state.js';
+import { esc, formatKg, describeSets, describeWeight, plural } from '../ui.js';
+import { exercisesScreen, exercisePicker } from './exercises.js';
+
+export function programsScreen() {
+  const { view } = state;
+  if (openDay()) return view.picking ? addExerciseScreen() : dayScreen();
+  return `<div class="pad"><h1>Schede</h1>
+    <div class="segments">
+      <button data-action="segment" data-id="programs" aria-pressed="${view.segment === 'programs'}">Schede</button>
+      <button data-action="segment" data-id="exercises" aria-pressed="${view.segment === 'exercises'}">Esercizi</button>
+    </div>
+    ${view.segment === 'exercises' ? exercisesScreen() : programList()}</div>`;
+}
+
+function programList() {
+  const program = openProgram();
+  if (!program) return `<p style="margin-bottom:16px">Una scheda raccoglie i giorni di allenamento, per esempio A, B e C, che si alternano.</p>
+    <button class="main" data-action="newProgram">Crea la prima scheda</button>`;
+  return `
+    <div class="chips">${state.programs.map(p =>
+      `<button data-action="openProgram" data-id="${p.id}" aria-pressed="${p === program}">${esc(p.name)}</button>`).join('')}
+      <button data-action="newProgram">+ Nuova</button></div>
+    <label class="field" style="margin-top:18px">Nome della scheda<input id="program-name" data-field="programName" maxlength="60" value="${esc(program.name)}"></label>
+    <div style="margin:10px 0 18px">${program.is_active
+      ? '<p class="dim">È la scheda attiva: i giorni si alternano in questo ordine.</p>'
+      : `<button class="ghost" data-action="activate" ${program.days.length ? '' : 'disabled'}>Rendi attiva</button>`}</div>
+    ${program.days.map(day => `<div class="card"><button data-action="openDay" data-id="${day.id}">
+      <span><span class="num day-name">${esc(day.name)}</span><br><span class="dim small">${plural(day.exercises.length, 'esercizio', 'esercizi')}, ${day.exercises.reduce((n, e) => n + e.sets.length, 0)} serie</span></span>
+      <span aria-hidden="true">›</span></button></div>`).join('')}
+    <button class="ghost wide" data-action="addDay">+ Aggiungi giorno</button>
+    ${program.is_active ? '' : '<p class="apart"><button class="link" data-action="deleteProgram">Elimina questa scheda</button></p>'}`;
+}
+
+function dayScreen() {
+  const day = openDay(), program = openProgram(), index = program.days.indexOf(day);
+  return `<div class="pad">
+    <button class="back" data-action="closeDay">‹ ${esc(program.name)}</button>
+    <label class="field" style="margin:6px 0 16px">Nome del giorno<input id="day-name" data-field="dayName" maxlength="60" value="${esc(day.name)}"></label>
+    ${day.exercises.map((item, i) => itemCard(item, i, day.exercises.length)).join('') || '<p class="dim" style="margin-bottom:14px">Ancora nessun esercizio.</p>'}
+    <button class="main" data-action="startPicking">+ Aggiungi esercizio</button>
+    ${program.days.length > 1 ? `<div class="actions" style="justify-content:center">
+      <button class="ghost" data-action="moveDay" data-step="-1" ${index ? '' : 'disabled'}>Giorno prima</button>
+      <button class="ghost" data-action="moveDay" data-step="1" ${index < program.days.length - 1 ? '' : 'disabled'}>Giorno dopo</button></div>
+      <p class="dim small" style="text-align:center;margin-top:6px">Posizione nella rotazione: ${index + 1} di ${program.days.length}</p>` : ''}
+    <p class="apart"><button class="link" data-action="deleteDay">Elimina questo giorno</button></p></div>`;
+}
+
+export const itemSummary = item => `${describeSets(item.sets)}, recupero ${item.rest_sec} s`;
+
+function itemCard(item, index, count) {
+  const open = state.view.itemId === item.id;
+  return `<div class="card">
+    <button data-action="openItem" data-id="${item.id}" aria-expanded="${open}">
+      <span><b>${esc(exerciseById(item.exercise_id)?.name)}</b><br><span class="dim small" id="summary-${item.id}">${itemSummary(item)}</span></span>
+      <span class="num" id="weight-${item.id}">${describeWeight(item.sets)}</span></button>
+    ${open ? itemEditor(item, index, count) : ''}</div>`;
+}
+
+function itemEditor(item, index, count) {
+  const timed = item.sets.some(s => s.duration_sec);
+  const input = (i, field, value, label, mode) =>
+    `<input id="${field}-${i}" data-field="set" data-set="${i}" data-column="${field}" inputmode="${mode}" autocomplete="off" aria-label="${label}, serie ${i + 1}" placeholder="–" value="${value ?? ''}">`;
+  return `<div>
+    <div class="set-row ${timed ? 'timed' : ''} dim small" aria-hidden="true"><span></span>${timed ? '<span>Secondi</span>' : '<span>Rip.</span><span>Fino a</span>'}<span>Peso, kg</span><span></span></div>
+    ${item.sets.map((s, i) => `<div class="set-row ${timed ? 'timed' : ''}"><span class="num">${i + 1}</span>
+      ${timed ? input(i, 'duration_sec', s.duration_sec, 'Secondi', 'numeric')
+        : input(i, 'reps_min', s.reps_min, 'Ripetizioni', 'numeric') + input(i, 'reps_max', s.reps_max, 'Ripetizioni massime', 'numeric')}
+      ${input(i, 'weight_kg', formatKg(s.weight_kg), 'Peso', 'decimal')}
+      <button data-action="removeSet" data-set="${i}" aria-label="Togli serie ${i + 1}" ${item.sets.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('')}
+    <div class="actions"><button class="ghost" data-action="addSet">+ Serie</button>
+      <button class="ghost" data-action="moveItem" data-step="-1" ${index ? '' : 'disabled'}>Sposta su</button>
+      <button class="ghost" data-action="moveItem" data-step="1" ${index < count - 1 ? '' : 'disabled'}>Sposta giù</button></div>
+    <label class="field">Recupero, secondi<input id="rest" data-field="rest" inputmode="numeric" value="${item.rest_sec}"></label>
+    <label class="field">Note tecniche<input id="item-notes" data-field="itemNotes" maxlength="300" value="${esc(item.notes)}"></label>
+    <p style="margin-top:14px;text-align:right"><button class="link" data-action="deleteItem">Togli dal giorno</button></p></div>`;
+}
+
+function addExerciseScreen() {
+  const exercise = exerciseById(state.view.pickedId);
+  return `<div class="pad"><button class="back" data-action="stopPicking">‹ ${exercise ? 'Scegli un altro' : esc(openDay().name)}</button>
+    <h1>${exercise ? esc(exercise.name) : 'Aggiungi esercizio'}</h1>
+    ${exercise ? `<form data-form="addItem">
+      <div class="grid2">
+        <label class="field">Serie<input id="new-count" inputmode="numeric" value="4"></label>
+        <label class="field">Tipo<select id="new-type"><option value="reps">Ripetizioni</option><option value="time">A tempo</option></select></label>
+        <label class="field">Ripetizioni o secondi<input id="new-reps" inputmode="numeric" value="10"></label>
+        <label class="field">Fino a, facoltativo<input id="new-reps-max" inputmode="numeric" placeholder="es. 12"></label>
+        <label class="field">Peso, kg<input id="new-weight" inputmode="decimal" placeholder="${exercise.equipment === 'Corpo libero' ? 'Corpo libero' : 'es. 40'}"></label>
+        <label class="field">Recupero, secondi<input id="new-rest" inputmode="numeric" value="90"></label>
+      </div>
+      <p class="dim small" style="margin:12px 0 18px">Crea serie tutte uguali. Dopo puoi modificarle una per una.</p>
+      <button class="main">Aggiungi al giorno</button></form>` : exercisePicker()}</div>`;
+}

@@ -1,0 +1,26 @@
+import { state, activeProgram, exerciseById } from '../state.js';
+import { esc, describeSets, describeWeight } from '../ui.js';
+
+export function todayScreen() {
+  const program = activeProgram();
+  const footer = '<p class="apart"><button class="link" data-action="logout">Esci dall\'account</button></p>';
+  if (!program?.days.length) return `
+    <div class="hero"><h1>${program ? 'Aggiungi un giorno' : 'Crea la tua scheda'}</h1></div>
+    <div class="pad"><p>${program ? `La scheda ${esc(program.name)} non ha ancora giorni.` : 'Qui troverai ogni volta il giorno da allenare. Prima serve una scheda, con i suoi giorni e i suoi esercizi.'}</p>
+      <button class="main" style="margin-top:18px" data-action="${program ? 'go' : 'newProgram'}" data-id="programs">${program ? 'Apri la scheda' : 'Crea scheda'}</button>${footer}</div>`;
+
+  const day = program.days.find(d => d.id === state.view.todayId)
+    ?? program.days.find(d => d.id === state.nextDayId) ?? program.days[0];
+  return `
+    <div class="hero"><p>Oggi tocca a</p><h1>${esc(day.name)}</h1>
+      ${program.days.length > 1 ? `<div class="chips" role="group" aria-label="Cambia giorno">${program.days.map(d =>
+        `<button data-action="chooseToday" data-id="${d.id}" aria-pressed="${d === day}">${esc(d.name.split(/\s[–-]\s/)[0])}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="pad">
+      <ul class="rows">${day.exercises.map(item => `
+        <li><span><b>${esc(exerciseById(item.exercise_id)?.name)}</b><span class="dim small">${describeSets(item.sets)}, recupero ${item.rest_sec} s${item.notes ? `<br>${esc(item.notes)}` : ''}</span></span>
+        <span class="num">${describeWeight(item.sets)}</span></li>`).join('') || '<li>Nessun esercizio in questo giorno.</li>'}</ul>
+      <p class="dim small" style="margin-top:16px">Scheda ${esc(program.name)}. L'allenamento guidato con il timer arriva nella prossima versione.</p>
+      ${footer}
+    </div>`;
+}

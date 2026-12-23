@@ -1,0 +1,205 @@
+// =====================================================================
+//  Forkout — diet & gym web app — GYM section
+//  Structure installed on Supabase (project "forkout").
+//
+//  View it: open in VS Code with the dbdiagram extension,
+//  or paste it on dbdiagram.io, or import it in drawDB.
+//
+//  Every table has user_id → auth.users.id (Supabase user).
+//  References to auth.users are not drawn, to keep the diagram readable.
+//  Table and column names are in English; stored values are in Italian.
+//
+//  Decisions (2026-12-18)
+//  - Catalog holds only the exercise registry; sets, reps, duration,
+//    weight and rest belong to the program configuration.
+//  - Exercises are archived, never deleted once used.
+//  - Timed exercises: duration_sec on sets (planned and performed).
+//    The app fills the performed duration from the timer automatically.
+//  - No supersets and no warm-up sets (for now).
+//  - Rotating days: the app suggests the day after the last one
+//    performed (program_day.sort_order). No weekly schedule table.
+//  - Weight reminder with confirmation: when a session ends, the app
+//    shows the differences between program and performed sets and
+//    updates the program only for the confirmed items.
+//  - Total workout duration = ended_at − started_at.
+// =====================================================================
+
+Project forkout {
+  database_type: 'PostgreSQL'
+  Note: 'Forkout — gym section: exercise catalog, workout programs, workout log.'
+}
+
+
+// ---------------------------------------------------------------------
+//  ENUMS — fixed lists, values in Italian
+// ---------------------------------------------------------------------
+
+Enum muscle_group {
+  Petto
+  Dorso
+  Spalle
+  Bicipiti
+  Tricipiti
+  Quadricipiti
+  Femorali
+  Glutei
+  Polpacci
+  Addome
+}
+
+Enum equipment {
+  Bilanciere
+  Manubri
+  Cavi
+  Macchina
+  "Corpo libero"
+}
+
+
+// ---------------------------------------------------------------------
+//  CATALOG — what an exercise is (no sets, weights, durations or rest)
+// ---------------------------------------------------------------------
+
+Table exercise {
+  id            uuid         [pk, default: `gen_random_uuid()`]
+  user_id       uuid         [not null, note: 'FK auth.users.id']
+  name          text         [not null, note: 'User content, e.g. Lat machine presa larga']
+  muscle_group  muscle_group
+  equipment     equipment
+  notes         text         [note: 'General execution notes']
+  archived_at   timestamptz  [note: 'NULL = active. When set: hidden from lists and from new programs, but kept in existing programs and history']
+  created_at    timestamptz  [not null, default: `now()`]
+
+  indexes {
+    (user_id, name) [unique]
+  }
+
+  Note: 'Exercise registry. Never deleted once used: archived instead.'
+}
+
+
+// ---------------------------------------------------------------------
+//  PLAN — how you train
+// ---------------------------------------------------------------------
+
+Table program {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  user_id     uuid        [not null, note: 'FK auth.users.id']
+  name        text        [not null, note: 'e.g. Winter bulk 2026']
+  is_active   boolean     [not null, default: false, note: 'Only one active program per user']
+  notes       text
+  created_at  timestamptz [not null, default: `now()`]
+
+  Note: 'Workout program (Italian: scheda). Old programs are deactivated, not deleted.'
+}
+
+Table program_day {
+  id          uuid     [pk, default: `gen_random_uuid()`]
+  user_id     uuid     [not null, note: 'FK auth.users.id']
+  program_id  uuid     [not null]
+  name        text     [not null, note: 'e.g. A – Back/Biceps']
+  sort_order  smallint [not null, default: 1, note: 'Rotation sequence: after the last day, back to the first']
+
+  Note: 'Days of a program. The suggested day is the one after the last session.'
+}
+
+Table program_exercise {
+  id              uuid     [pk, default: `gen_random_uuid()`]
+  user_id         uuid     [not null, note: 'FK auth.users.id']
+  program_day_id  uuid     [not null]
+  exercise_id     uuid     [not null]
+  sort_order      smallint [not null, default: 1, note: 'Execution order within the day']
+  rest_sec        integer  [not null, default: 90]
+  notes           text     [note: 'Technique notes, e.g. 1 s pause at the bottom']
+
+  Note: 'A catalog exercise configured inside a program day.'
+}
+
+Table program_set {
+  id                   uuid         [pk, default: `gen_random_uuid()`]
+  user_id              uuid         [not null, note: 'FK auth.users.id']
+  program_exercise_id  uuid         [not null]
+  set_number           smallint     [not null, note: '1, 2, 3…']
+  reps_min             smallint     [note: 'Reps (or lower bound of a range)']
+  reps_max             smallint     [note: 'Set only for a range, e.g. 8–10']
+  duration_sec         integer      [note: 'For timed sets, e.g. plank 60 s']
+  weight_kg            numeric(5,2) [note: 'Empty = bodyweight. Updated at the end of a session, only if confirmed']
+
+  indexes {
+    (program_exercise_id, set_number) [unique]
+  }
+
+  Note: 'One row per set: 4×10 @ 40 kg = 4 rows; pyramids = different rows. Each set has reps or duration.'
+}
+
+
+// ---------------------------------------------------------------------
+//  LOG — what you actually did
+// ---------------------------------------------------------------------
+
+Table workout_session {
+  id              uuid        [pk, default: `gen_random_uuid()`]
+  user_id         uuid        [not null, note: 'FK auth.users.id']
+  program_day_id  uuid        [note: 'Which program day was performed']
+  session_date    date        [not null]
+  started_at      timestamptz [not null, default: `now()`, note: 'Start of the workout clock']
+  ended_at        timestamptz [note: 'Set by "End workout", after the weight review. Editable if you forgot to end it']
+  notes           text
+
+  Note: 'One workout. ended_at empty = session in progress. Duration = ended_at − started_at.'
+}
+
+Table workout_set {
+  id                   uuid         [pk, default: `gen_random_uuid()`]
+  user_id              uuid         [not null, note: 'FK auth.users.id']
+  workout_session_id   uuid         [not null]
+  program_exercise_id  uuid         [note: 'Link to the configuration in the program']
+  exercise_id          uuid         [not null, note: 'Link to the catalog: history survives program changes']
+  set_number           smallint     [not null]
+  reps                 smallint
+  duration_sec         integer      [note: 'Filled automatically from the timer (planned value if completed, actual seconds if stopped early)']
+  weight_kg            numeric(5,2)
+  rest_sec             integer      [note: 'Actual rest after the set']
+  performed_at         timestamptz  [not null, default: `now()`]
+
+  indexes {
+    (workout_session_id, exercise_id, set_number) [unique]
+  }
+
+  Note: 'Every set actually performed. Source for history, charts and the end-of-session weight review.'
+}
+
+
+// ---------------------------------------------------------------------
+//  REFERENCES
+// ---------------------------------------------------------------------
+
+Ref: program_day.program_id > program.id                          [delete: cascade]
+Ref: program_exercise.program_day_id > program_day.id             [delete: cascade]
+Ref: program_exercise.exercise_id > exercise.id                   [delete: restrict]
+Ref: program_set.program_exercise_id > program_exercise.id        [delete: cascade]
+Ref: workout_session.program_day_id > program_day.id              [delete: set null]
+Ref: workout_set.workout_session_id > workout_session.id          [delete: cascade]
+Ref: workout_set.program_exercise_id > program_exercise.id        [delete: set null]
+Ref: workout_set.exercise_id > exercise.id                        [delete: restrict]
+
+
+// ---------------------------------------------------------------------
+//  GROUPS (boxes in the diagram)
+// ---------------------------------------------------------------------
+
+TableGroup catalog {
+  exercise
+}
+
+TableGroup plan {
+  program
+  program_day
+  program_exercise
+  program_set
+}
+
+TableGroup log {
+  workout_session
+  workout_set
+}
