@@ -55,7 +55,7 @@ const drawBar = bar => `<rect y="65" width="100" height="10" rx="4" fill="var(--
 function dumbbells(weight) {
   const height = 92 * Math.min(1, 0.45 + weight / 55), y = 70 - height / 2;
   const head = x => `<rect x="${x}" y="${y}" width="34" height="${height}" rx="8" fill="#3a3432"/>
-    <rect x="${x + 5}" y="${y + 5}" width="8" height="${height - 10}" rx="4" fill="#ffffff30"/><rect x="${x + 14}" y="${y}" width="7" height="${height}" fill="#d3271f"/>`;
+    <rect x="${x + 5}" y="${y + 5}" width="8" height="${height - 10}" rx="4" fill="#ffffff30"/><rect x="${x + 14}" y="${y}" width="7" height="${height}" fill="var(--accent)"/>`;
   const one = x => `<g transform="translate(${x})"><rect x="42" y="63" width="76" height="14" rx="6" fill="var(--steel)"/>${head(8)}${head(118)}</g>`;
   return { drawing: svg(one(10) + one(190)), caption: `${formatKg(weight)} kg per manubrio` };
 }
@@ -63,7 +63,7 @@ function dumbbells(weight) {
 function stack(weight) {
   const slabKg = weight > 100 ? 10 : 5, lifted = Math.min(20, Math.ceil(weight / slabKg)), pin = 8 + Math.max(0, lifted - 1) * 6.5;
   const slabs = Array.from({ length: 20 }, (_, i) =>
-    `<rect x="110" y="${8 + i * 6.5}" width="140" height="5.3" rx="1.5" fill="${i < lifted ? '#d3271f' : 'var(--slab)'}"/>`).join('');
+    `<rect x="110" y="${8 + i * 6.5}" width="140" height="5.3" rx="1.5" fill="${i < lifted ? 'var(--accent)' : 'var(--slab)'}"/>`).join('');
   return {
     drawing: svg(`<rect x="177" width="6" height="10" fill="var(--steel)"/>${slabs}
       <rect x="236" y="${pin - 1}" width="46" height="7" rx="3" fill="#f2c200" stroke="#20151466"/><circle cx="286" cy="${pin + 2.5}" r="8" fill="#f2c200" stroke="#20151466"/>`),

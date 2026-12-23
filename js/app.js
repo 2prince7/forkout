@@ -28,6 +28,9 @@ function render() {
   const scroll = place === lastPlace ? $('#screen').scrollTop : 0;
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
+  // the row of days scrolls sideways: keep the chosen one in view
+  const chosenDay = $('.day-cards [aria-pressed=true]');
+  if (chosenDay) chosenDay.parentNode.scrollLeft = chosenDay.offsetLeft - (chosenDay.parentNode.clientWidth - chosenDay.clientWidth) / 2;
   lastPlace = place;
   const inWorkout = view().screen === 'workout';
   $('#workout-footer').hidden = !inWorkout;

@@ -1,6 +1,7 @@
 // Exercise catalog: search, edit, archive, new exercise.
 import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
 import { esc } from '../ui.js';
+import { exerciseIcon } from '../exercise-icon.js';
 
 const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
 
@@ -12,9 +13,9 @@ const filters = () => `
 export const exercisePicker = filters;
 
 export const exercisesScreen = () => `${filters()}
-  <h2>Nuovo esercizio</h2>
-  <form data-form="newExercise">
-    <label class="field">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
+  <h2 class="section">Nuovo esercizio</h2>
+  <form class="card padded" data-form="newExercise">
+    <label class="field" style="margin-top:0">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
     <div class="grid2">
       <label class="field">Gruppo<select id="new-group">${options(MUSCLE_GROUPS)}</select></label>
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
@@ -31,7 +32,7 @@ export function exerciseList() {
       || a.name.localeCompare(b.name, 'it'));
   return found.map(e => {
     const details = [e.muscle_group, e.equipment, e.archived_at && 'Archiviato'].filter(Boolean).map(esc).join(' · ');
-    const label = `<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span></span>`;
+    const label = `${exerciseIcon(e)}<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span></span>`;
     if (picking && openDay().exercises.some(item => item.exercise_id === e.id)) return `<li>${label}<span class="dim small">Già nel giorno</span></li>`;
     if (picking) return `<li>${label}<button class="ghost" data-action="pick" data-id="${e.id}">Scegli</button></li>`;
     const open = state.view.exerciseId === e.id;

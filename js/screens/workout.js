@@ -1,6 +1,7 @@
 // Workout in progress, rest panel and end-of-workout summary.
 import { workout, currentExercise, currentSet, weightChanges } from '../workout.js';
 import { loadDrawing } from '../load-drawing.js';
+import { exerciseIcon } from '../exercise-icon.js';
 import { $, esc, formatKg, formatTime, plural } from '../ui.js';
 
 const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
@@ -13,18 +14,18 @@ export function workoutScreen() {
     <div class="top"><button class="back" data-action="go" data-id="today">‹ Oggi</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
     ${w.rest?.small ? '<button class="rest-strip" data-action="growRest"><span>Recupero</span><span class="num" id="rest-small"></span></button>' : ''}
     <div class="progress" aria-hidden="true">${w.exercises.map(e => `<i><b style="width:${e.sets.filter(s => s.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>
-    <div class="exercise-title"><p class="dim small">${esc(exercise.muscle_group ?? 'Esercizio')}, ${w.index + 1} di ${w.exercises.length}</p><h2>${esc(exercise.name)}</h2>
-      ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div>
+    <div class="exercise-title">${exerciseIcon(exercise)}<div><p class="dim small">${esc(exercise.muscle_group ?? 'Esercizio')}, ${w.index + 1} di ${w.exercises.length}</p><h2>${esc(exercise.name)}</h2>
+      ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div></div>
     <div id="load">${loadHtml()}</div>
-    ${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
+    <div class="set-list">${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
       <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per riaprirla' : 'da fare'}">
-        <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`).join('')}
+        <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`).join('')}</div>
     ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}`;
 }
 
 export function loadHtml() {
   const exercise = currentExercise(), set = currentSet() ?? exercise.sets.at(-1), load = loadDrawing(exercise.equipment, set.weight);
-  return load ? `<div class="load">${load.drawing}<p class="small dim">${load.caption}</p></div>` : '<div class="no-load"></div>';
+  return load ? `<div class="load">${load.drawing}<p class="small dim">${load.caption}</p></div>` : '';
 }
 
 function openSet(set, index, exercise) {

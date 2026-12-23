@@ -19,6 +19,7 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/storage.js` | Data kept on the phone |
 | `js/device.js` | Keeps the screen on |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
+| `js/exercise-icon.js` | Round icon of each exercise |
 | `js/ui.js` | Shared helpers: numbers, text, messages |
 | `js/screens/` | One file per screen |
 | `js/vendor/supabase.js` | supabase-js 2.120.0 |
