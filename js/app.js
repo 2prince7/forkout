@@ -1,5 +1,5 @@
-// Punto di partenza: disegna la schermata giusta e reagisce a tocchi e modifiche.
-// Ogni pulsante ha data-action="nome": il nome corrisponde a una funzione in "actions".
+// Entry point: draws the current screen and reacts to taps and edits.
+// Every button has data-action="name": the name matches a function in "actions".
 import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById } from './state.js';
 import { $, readNumber, describeWeight, toast, hideToast, runUndo } from './ui.js';
 import * as db from './db.js';
@@ -10,7 +10,7 @@ import { exerciseList } from './screens/exercises.js';
 
 const view = () => state.view;
 
-// ---------- Disegno ----------
+// ---------- Rendering ----------
 const TABS = [
   ['today', 'Oggi', '<path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/>'],
   ['programs', 'Schede', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
@@ -27,9 +27,9 @@ function render() {
     `<button data-action="go" data-id="${id}" ${view().screen === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</button>`).join('');
 }
 
-// ---------- Eliminazioni con "Annulla" ----------
-// La riga sparisce subito dallo schermo, ma dal database viene tolta solo
-// quando il messaggio "Annulla" non serve più.
+// ---------- Deletions with undo ----------
+// The row leaves the screen at once, but is deleted from the database
+// only when the undo message is gone.
 let pending = null;
 function flushDelete() {
   if (!pending) return;
@@ -53,7 +53,7 @@ function removeWithUndo(message, list, row, table) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushDelete(); });
 
-// ---------- Azioni dei pulsanti ----------
+// ---------- Button actions ----------
 const newId = () => crypto.randomUUID();
 const move = (list, row, step) => {
   const from = list.indexOf(row), to = from + step;
@@ -65,12 +65,12 @@ const move = (list, row, step) => {
 const actions = {
   undo: runUndo,
   logout: () => db.auth.signOut({ scope: 'local' }),
-  retry() { start(); return false; }, // false = non ridisegnare adesso
+  retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '' }); },
   segment({ id }) { Object.assign(view(), { segment: id, exerciseId: null, search: '', group: '' }); },
   chooseToday({ id }) { view().todayId = id; },
 
-  // Schede
+  // Programs
   newProgram() {
     const program = { id: newId(), name: 'Nuova scheda', is_active: !activeProgram(), days: [] };
     state.programs.push(program);
@@ -92,7 +92,7 @@ const actions = {
     view().programId = null;
   },
 
-  // Giorni
+  // Days
   addDay() {
     const { id: program_id, days } = openProgram();
     const day = { id: newId(), name: `${String.fromCharCode(65 + days.length % 26)} – Nuovo giorno`, sort_order: (days.at(-1)?.sort_order ?? 0) + 1, exercises: [] };
@@ -113,7 +113,7 @@ const actions = {
     Object.assign(view(), { dayId: null, itemId: null });
   },
 
-  // Esercizi del giorno
+  // Exercises of a day
   openItem({ id }) { view().itemId = view().itemId === id ? null : id; },
   startPicking() { Object.assign(view(), { picking: true, pickedId: null, search: '', group: '' }); },
   stopPicking() { view().pickedId ? view().pickedId = null : view().picking = false; },
@@ -139,7 +139,7 @@ const actions = {
     db.saveSets(item.id, item.sets);
   },
 
-  // Catalogo
+  // Catalog
   openExercise({ id }) { view().exerciseId = view().exerciseId === id ? null : id; },
   toggleArchive({ id }) {
     const exercise = exerciseById(id), before = exercise.archived_at;
@@ -157,9 +157,9 @@ document.addEventListener('click', event => {
   if (actions[action](data) !== false) render();
 });
 
-// ---------- Campi modificati ----------
-// Si salvano appena esci dal campo. Un valore non valido torna com'era.
-// Qui non si ridisegna la pagina, altrimenti si chiuderebbe la tastiera.
+// ---------- Edited fields ----------
+// Saved as soon as you leave the field. An invalid value is reverted.
+// The page is not redrawn here, or the phone keyboard would close.
 const LIMITS = {
   reps_min: { min: 1, max: 999 }, reps_max: { min: 1, max: 999 },
   duration_sec: { min: 1, max: 7200 }, weight_kg: { min: 0, max: 999.99, integer: false },
@@ -225,7 +225,7 @@ document.addEventListener('input', event => {
   $('#exercise-list').innerHTML = exerciseList();
 });
 
-// ---------- Moduli ----------
+// ---------- Forms ----------
 const forms = {
   login,
   newExercise() {
@@ -272,7 +272,7 @@ document.addEventListener('submit', event => {
   forms[event.target.dataset.form]?.(event.target);
 });
 
-// ---------- Avvio ----------
+// ---------- Startup ----------
 async function load() {
   Object.assign(state, await db.loadAll());
 }
@@ -287,7 +287,7 @@ async function start() {
   }
 }
 
-// Se un salvataggio fallisce, ricarica dal database: lo schermo mostra sempre ciò che è salvato davvero.
+// When a save fails, reload from the database, so the screen always shows what is really saved.
 db.onSaveError(async error => {
   console.error(error);
   await start();
@@ -296,10 +296,10 @@ db.onSaveError(async error => {
 
 db.auth.onAuthStateChange((event, session) => {
   const signedIn = !!session;
-  if (signedIn === state.signedIn && event !== 'INITIAL_SESSION') return; // es. rinnovo automatico del token
+  if (signedIn === state.signedIn && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
   state.signedIn = signedIn;
   if (signedIn) {
-    // fuori dal callback: supabase-js qui dentro non accetta altre richieste
+    // outside the callback: supabase-js does not accept other calls inside it
     setTimeout(start);
   } else {
     Object.assign(state, { exercises: [], programs: [], nextDayId: null });

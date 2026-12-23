@@ -1,4 +1,4 @@
-// Lo stato dell'app: i dati scaricati e cosa si sta guardando.
+// App state: the loaded data and what is on screen.
 
 export const MUSCLE_GROUPS = ['Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti', 'Quadricipiti', 'Femorali', 'Glutei', 'Polpacci', 'Addome'];
 export const EQUIPMENT = ['Bilanciere', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
@@ -6,14 +6,14 @@ export const EQUIPMENT = ['Bilanciere', 'Manubri', 'Cavi', 'Macchina', 'Corpo li
 const emptyView = () => ({
   screen: 'today',       // today | programs
   segment: 'programs',   // programs | exercises
-  todayId: null,         // giorno scelto nella schermata Oggi
-  programId: null,       // scheda aperta
-  dayId: null,           // giorno aperto
-  itemId: null,          // esercizio del giorno aperto
-  picking: false,        // sto scegliendo un esercizio da aggiungere
-  pickedId: null,        // esercizio scelto, da configurare
-  exerciseId: null,      // esercizio del catalogo aperto
-  search: '', group: '', // filtri del catalogo
+  todayId: null,         // day chosen on the Today screen
+  programId: null,       // open program
+  dayId: null,           // open day
+  itemId: null,          // open exercise of the day
+  picking: false,        // choosing an exercise to add
+  pickedId: null,        // chosen exercise, to be configured
+  exerciseId: null,      // open catalog exercise
+  search: '', group: '', // catalog filters
 });
 
 export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, view: emptyView() };

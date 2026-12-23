@@ -1,35 +1,37 @@
 # Forkout
 
-Web app personale per la palestra (e, più avanti, per la dieta), da usare sull'iPhone come app nella schermata Home.
+Personal web app for the gym (and, later on, for the diet), used on the iPhone from the Home Screen.
 
-HTML, CSS e JavaScript senza framework e senza compilazione: i file del repository sono quelli che vanno online.
+Plain HTML, CSS and JavaScript, with no framework and no build step: the files in this repository are the ones that go online.
 
-## Struttura
+Files, code, comments and database structure are in English. The interface and the stored data are in Italian.
 
-| Percorso | Contenuto |
+## Structure
+
+| Path | Content |
 |---|---|
-| `index.html` | Pagina unica dell'app |
-| `css/style.css` | Tutto lo stile |
-| `js/app.js` | Avvio, azioni dei pulsanti, campi e moduli |
-| `js/state.js` | Dati in memoria e schermata corrente |
-| `js/db.js` | Letture e salvataggi su Supabase |
-| `js/ui.js` | Funzioni comuni: numeri, testi, messaggi |
-| `js/screens/` | Una schermata per file |
-| `js/vendor/supabase.js` | Libreria supabase-js 2.120.0 |
-| `database/` | Schema del database, script e diagramma |
+| `index.html` | The single page of the app |
+| `css/style.css` | All the styles |
+| `js/app.js` | Startup, button actions, fields and forms |
+| `js/state.js` | Data in memory and current screen |
+| `js/db.js` | Reads from and saves to Supabase |
+| `js/ui.js` | Shared helpers: numbers, text, messages |
+| `js/screens/` | One file per screen |
+| `js/vendor/supabase.js` | supabase-js 2.120.0 |
+| `database/` | Database schema: SQL script and diagram |
 
-## Provarla sul computer
+## Running it locally
 
-Serve un piccolo server locale, perché i moduli JavaScript non partono aprendo il file con doppio clic. Con VS Code basta l'estensione Live Server, oppure:
+JavaScript modules do not load when the file is opened with a double click, so a small local server is needed. In VS Code the Live Server extension is enough, or run:
 
 ```
 python3 -m http.server 8000
 ```
 
-e poi apri `http://localhost:8000`. I dati sono quelli veri: ogni modifica si salva su Supabase.
+and open `http://localhost:8000`. It works on the real data: every change is saved to Supabase.
 
 ## Database
 
-`database/gym_schema.sql` descrive lo schema già installato e non va rieseguito. Le modifiche si fanno con nuovi script.
+`database/gym_schema.sql` describes the schema already installed and must not be run again. Changes are made with new scripts.
 
-Nel codice c'è solo la chiave pubblica di Supabase. I dati sono protetti dal login e dalle regole RLS. La chiave `secret` e la password del database non vanno mai messe qui.
+The code only contains the Supabase publishable key. Data is protected by the login and by the RLS rules. The `secret` key and the database password must never be added here.

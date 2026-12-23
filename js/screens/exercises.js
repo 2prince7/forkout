@@ -1,4 +1,4 @@
-// Catalogo esercizi: ricerca, modifica, archiviazione, nuovo esercizio.
+// Exercise catalog: search, edit, archive, new exercise.
 import { state, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
 import { esc } from '../ui.js';
 

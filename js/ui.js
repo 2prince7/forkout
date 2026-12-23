@@ -1,14 +1,14 @@
-// Piccole funzioni usate da tutte le schermate.
+// Small helpers shared by all screens.
 
 export const $ = selector => document.querySelector(selector);
 
-// Ogni testo scritto dall'utente passa da qui prima di finire nell'HTML.
+// Every text typed by the user goes through here before reaching the HTML.
 export const esc = text => String(text ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 // 62.5 → "62,5"
 export const formatKg = value => value == null ? '' : String(value).replace('.', ',');
 
-// Legge un numero scritto con virgola o punto. Fuori dai limiti → undefined.
+// Reads a number typed with a comma or a dot. Out of range → undefined.
 export function readNumber(text, { min = 0, max = 9999, integer = true } = {}) {
   const clean = String(text).trim().replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(clean)) return undefined;
@@ -24,7 +24,7 @@ export function describeSets(sets) {
   return `${sets.length} × ${kinds.length === 1 ? kinds[0] : kinds.join('/')}`;
 }
 
-// "60 kg", "60–70 kg", oppure vuoto se è a corpo libero
+// "60 kg", "60–70 kg", or empty for bodyweight
 export function describeWeight(sets) {
   const weights = sets.map(s => s.weight_kg).filter(w => w != null);
   if (!weights.length) return '';
@@ -34,7 +34,7 @@ export function describeWeight(sets) {
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// Messaggio in basso, con pulsante "Annulla" se si passa una funzione.
+// Bottom message, with an undo button when a function is passed.
 let timer, undoAction;
 export function toast(message, onUndo) {
   undoAction = onUndo;

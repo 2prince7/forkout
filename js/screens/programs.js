@@ -1,4 +1,4 @@
-// Schede: elenco dei giorni, modifica di un giorno, aggiunta di un esercizio.
+// Programs: list of days, day editor, adding an exercise.
 import { state, openProgram, openDay, exerciseById } from '../state.js';
 import { esc, formatKg, describeSets, describeWeight, plural } from '../ui.js';
 import { exercisesScreen, exercisePicker } from './exercises.js';

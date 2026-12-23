@@ -17,7 +17,7 @@ export async function login(form) {
   button.disabled = true;
   $('#login-error').textContent = '';
   const { error } = await auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
-  if (!error) return; // app.js si accorge dell'accesso e carica i dati
+  if (!error) return; // app.js notices the login and loads the data
   button.disabled = false;
   $('#login-error').innerHTML = esc(
     error.code === 'invalid_credentials' ? 'Email o password non corretti.'
