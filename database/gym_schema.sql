@@ -28,7 +28,7 @@ create type public.muscle_group as enum (
 );
 
 create type public.equipment as enum (
-  'Bilanciere', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'
+  'Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'
 );
 
 
@@ -386,10 +386,10 @@ cross join (values
   ('Curl con manubri',                   'Bicipiti',     'Manubri'),
   ('Curl a martello',                    'Bicipiti',     'Manubri'),
   ('Curl ai cavi',                       'Bicipiti',     'Cavi'),
-  ('Curl alla panca Scott',              'Bicipiti',     'Bilanciere'),
+  ('Curl alla panca Scott',              'Bicipiti',     'Barra angolata'),
   -- triceps
   ('Pushdown ai cavi con corda',         'Tricipiti',    'Cavi'),
-  ('French press',                       'Tricipiti',    'Bilanciere'),
+  ('French press',                       'Tricipiti',    'Barra angolata'),
   ('Estensioni sopra la testa ai cavi',  'Tricipiti',    'Cavi'),
   ('Dip alla panca',                     'Tricipiti',    'Corpo libero'),
   -- legs

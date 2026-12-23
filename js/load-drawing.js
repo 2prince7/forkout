@@ -1,7 +1,11 @@
 // Draws the load of an exercise: plates on the bar, dumbbells or weight stack.
 import { formatKg } from './ui.js';
 
-const BAR_KG = 20;
+// Weight of the empty bars. EZ bars vary by model: 10 kg is a typical one.
+const BARS = {
+  'Bilanciere': { kg: 20, name: 'bilanciere', grip: '<rect x="100" y="67" width="160" height="6" fill="var(--slab)"/>' },
+  'Barra angolata': { kg: 10, name: 'barra', grip: '<path d="M100 70H128L146 82L164 64L180 74L196 64L214 82L232 70H260" fill="none" stroke="var(--steel)" stroke-width="7" stroke-linejoin="round"/>' },
+};
 // weight, color, height, width
 const PLATES = [
   [25, '#d3271f', 120, 20], [20, '#2456c9', 120, 18], [15, '#f2c200', 120, 15], [10, '#2c8f4e', 120, 12],
@@ -13,17 +17,18 @@ const svg = content => `<svg viewBox="0 0 360 140" aria-hidden="true">${content}
 // Without a weight it draws the empty equipment, taking the same space: if the
 // drawing appeared only later, the buttons below would move under the finger.
 export function loadDrawing(equipment, weight) {
-  const empty = { Bilanciere: () => svg(bar()), Manubri: () => dumbbells(0).drawing, Macchina: () => stack(0).drawing, Cavi: () => stack(0).drawing }[equipment];
+  const bar = BARS[equipment];
+  const empty = bar ? () => svg(drawBar(bar)) : { Manubri: () => dumbbells(0).drawing, Macchina: () => stack(0).drawing, Cavi: () => stack(0).drawing }[equipment];
   if (weight == null) return empty ? { drawing: empty(), caption: 'Scrivi il peso che usi' } : null;
-  if (equipment === 'Bilanciere') return barbell(weight);
+  if (bar) return barbell(weight, bar);
   if (equipment === 'Manubri') return dumbbells(weight);
   if (equipment === 'Macchina' || equipment === 'Cavi') return stack(weight);
   return null;
 }
 
-function barbell(weight) {
-  if (weight < BAR_KG) return { drawing: svg(bar()), caption: `Meno del bilanciere da ${BAR_KG} kg` };
-  let rest = (weight - BAR_KG) / 2, offset = 0;
+function barbell(weight, bar) {
+  if (weight < bar.kg) return { drawing: svg(drawBar(bar)), caption: `Meno del peso a vuoto: ${bar.name} da ${bar.kg} kg` };
+  let rest = (weight - bar.kg) / 2, offset = 0;
   const plates = [], used = [];
   for (const [kg, color, height, width] of PLATES) {
     while (rest >= kg - 0.001 && offset < 88) {
@@ -40,11 +45,11 @@ function barbell(weight) {
   }).join('');
   const missing = rest > 0.01 ? `, restano ${formatKg(+rest.toFixed(2))} kg` : '';
   return {
-    drawing: svg(bar() + side(true) + side(false)),
-    caption: used.length || missing ? `Per lato: ${used.join(' + ') || '0'} kg${missing} (bilanciere da ${BAR_KG})` : `Solo bilanciere, ${BAR_KG} kg`,
+    drawing: svg(drawBar(bar) + side(true) + side(false)),
+    caption: used.length || missing ? `Per lato: ${used.join(' + ') || '0'} kg${missing} (${bar.name} da ${bar.kg})` : `Solo ${bar.name}, ${bar.kg} kg`,
   };
 }
-const bar = () => `<rect y="65" width="360" height="10" rx="4" fill="var(--steel)"/><rect x="100" y="67" width="160" height="6" fill="var(--slab)"/>
+const drawBar = bar => `<rect y="65" width="100" height="10" rx="4" fill="var(--steel)"/><rect x="260" y="65" width="100" height="10" rx="4" fill="var(--steel)"/>${bar.grip}
   <rect x="92" y="56" width="8" height="28" rx="2" fill="var(--steel)"/><rect x="260" y="56" width="8" height="28" rx="2" fill="var(--steel)"/>`;
 
 function dumbbells(weight) {

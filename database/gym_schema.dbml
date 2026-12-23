@@ -49,6 +49,7 @@ Enum muscle_group {
 
 Enum equipment {
   Bilanciere
+  "Barra angolata"
   Manubri
   Cavi
   Macchina

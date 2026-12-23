@@ -1,7 +1,7 @@
 // App state: the loaded data and what is on screen.
 
 export const MUSCLE_GROUPS = ['Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti', 'Quadricipiti', 'Femorali', 'Glutei', 'Polpacci', 'Addome'];
-export const EQUIPMENT = ['Bilanciere', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
+export const EQUIPMENT = ['Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
 
 const emptyView = () => ({
   screen: 'today',       // today | programs | workout | finish

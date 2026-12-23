@@ -37,6 +37,6 @@ and open `http://localhost:8000`. It works on the real data: every change is sav
 
 ## Database
 
-`database/gym_schema.sql` describes the schema already installed and must not be run again. Changes are made with new scripts.
+`database/gym_schema.sql` describes the schema as it is now, already installed, and must not be run again. Later changes are kept in `database/migrations/`.
 
 The code only contains the Supabase publishable key. Data is protected by the login and by the RLS rules. The `secret` key and the database password must never be added here.
