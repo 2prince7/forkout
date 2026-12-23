@@ -16,7 +16,7 @@ const emptyView = () => ({
   search: '', group: '', // catalog filters
 });
 
-export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, userId: null, workout: null, waiting: 0, view: emptyView() };
+export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, userId: null, workout: null, waiting: 0, alerts: 'unsupported', view: emptyView() };
 export const resetView = () => { state.view = emptyView(); };
 
 export const activeProgram = () => state.programs.find(p => p.is_active);

@@ -7,10 +7,11 @@ import { loginScreen, login } from './screens/login.js';
 import { todayScreen } from './screens/today.js';
 import { programsScreen, itemSummary } from './screens/programs.js';
 import { exerciseList } from './screens/exercises.js';
-import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
+import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks, restNext } from './screens/workout.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
 import { unlockSound, keepScreenOn } from './device.js';
+import * as alerts from './rest-alert.js';
 
 const view = () => state.view;
 
@@ -219,6 +220,14 @@ const actions = {
     view().screen = 'today';
     toast('Allenamento eliminato', () => { state.workout = discarded; view().screen = 'finish'; training.saveWorkout(); render(); });
   },
+
+  // Rest-end notification
+  turnOnAlerts() { changeAlerts(alerts.turnOnAlerts, 'Notifiche attive'); },
+  turnOffAlerts() { changeAlerts(alerts.turnOffAlerts, 'Notifiche disattivate'); },
+  testAlert() {
+    db.startRest(10, 'È solo una prova: funziona')
+      .then(() => toast('Blocca il telefono: la prova arriva tra 10 secondi'), () => toast('Prova non riuscita. Controlla la connessione'));
+  },
   sendWaiting() { sendWaiting().then(sent => { toast(sent ? 'Allenamenti inviati' : 'Ancora nessuna connessione'); render(); }); },
 };
 
@@ -230,7 +239,14 @@ document.addEventListener('click', event => {
   if (actions[action](data) === false) return;
   if (state.signedIn) training.saveWorkout();
   render();
+  alerts.syncRestAlert(restNext);
 });
+
+function changeAlerts(change, message) {
+  const before = state.alerts;
+  change().then(() => { if (state.alerts !== before) toast(state.alerts === 'blocked' ? 'Notifiche bloccate' : message); },
+    error => { console.error(error); toast('Non riuscito. Controlla la connessione e riprova'); }).then(render);
+}
 
 // ---------- Edited fields ----------
 // Saved as soon as you leave the field. An invalid value is reverted.
@@ -367,6 +383,7 @@ setInterval(() => {
   const result = training.checkTimers();
   if (result) { afterSet(result); training.saveWorkout(); render(); }
   else updateClocks(state.signedIn && view().screen === 'workout');
+  alerts.syncRestAlert(restNext);
 }, 250);
 
 // ---------- Sending finished workouts ----------
@@ -391,7 +408,9 @@ async function sendQuietly() {
 }
 addEventListener('online', sendQuietly);
 document.addEventListener('visibilitychange', () => {
+  alerts.syncRestAlert(restNext);
   if (document.hidden) return;
+  alerts.clearNotifications();
   if (view().screen === 'workout') keepScreenOn(true);
   sendQuietly();
 });
@@ -454,6 +473,7 @@ db.auth.onAuthStateChange((event, session) => {
     state.waiting = storage.readOutbox().filter(w => w.userId === userId).length;
     // outside the callback: supabase-js does not accept other calls inside it
     setTimeout(start);
+    setTimeout(() => alerts.loadAlerts().catch(error => console.error(error)).then(() => { if (view().screen === 'today' && state.programs.length) render(); }));
   } else {
     state.workout = null;
     if (event === 'SIGNED_OUT') storage.writeCache(null);

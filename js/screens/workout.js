@@ -68,6 +68,13 @@ export function finishScreen() {
       <p class="apart"><button class="link" data-action="discardWorkout">Elimina senza salvare</button></p></div>`;
 }
 
+// What comes after the rest. Also the text of the notification.
+export function restNext() {
+  const w = workout(), exercise = currentExercise(), set = currentSet();
+  if (!set) return '';
+  return w.rest.of[0] === w.index ? `Poi serie ${w.setIndex + 1} di ${exercise.sets.length}: ${describe(set)}` : `Poi ${exercise.name}`;
+}
+
 // Updates clocks without redrawing the page.
 export function updateClocks(visible) {
   const w = workout(), panel = $('#rest'), rest = w?.rest, now = Date.now();
@@ -84,6 +91,5 @@ export function updateClocks(visible) {
   $('#rest-skip').textContent = over ? 'Inizia la serie' : 'Salta recupero';
   $('#rest-adjust').hidden = over;
   $('#rest-level').style.transform = `scaleY(${Math.max(0, Math.min(1, left / rest.length))})`;
-  const exercise = currentExercise(), set = currentSet();
-  if (set) $('#rest-next').textContent = rest.of[0] === w.index ? `Poi serie ${w.setIndex + 1} di ${exercise.sets.length}: ${describe(set)}` : `Poi ${exercise.name}`;
+  $('#rest-next').textContent = restNext();
 }

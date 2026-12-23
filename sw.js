@@ -1,10 +1,11 @@
 // Keeps a copy of the app files, so the app also opens without signal.
 // The network comes first: with a connection you always get the latest version.
+// It also shows the rest-end notification.
 const CACHE = 'forkout-files';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2',
   'icons/icon-180.png', 'icons/icon-192.png',
-  'js/vendor/supabase.js', 'js/app.js', 'js/config.js', 'js/db.js', 'js/device.js', 'js/load-drawing.js', 'js/state.js', 'js/storage.js', 'js/ui.js', 'js/workout.js',
+  'js/vendor/supabase.js', 'js/app.js', 'js/config.js', 'js/db.js', 'js/device.js', 'js/load-drawing.js', 'js/rest-alert.js', 'js/state.js', 'js/storage.js', 'js/ui.js', 'js/workout.js',
   'js/screens/exercises.js', 'js/screens/login.js', 'js/screens/programs.js', 'js/screens/today.js', 'js/screens/workout.js'];
 
 self.addEventListener('install', event => {
@@ -33,3 +34,13 @@ async function answer(event, request) {
   slowUntil = Date.now() + 20000;
   return copy;
 }
+
+// Rest-end notification, sent by the Edge Function "rest-alert".
+self.addEventListener('push', event => {
+  const { message = '' } = event.data?.json() ?? {};
+  event.waitUntil(self.registration.showNotification('Recupero finito', { body: message, icon: 'icons/icon-192.png', tag: 'rest', renotify: true }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(([open]) => open ? open.focus() : self.clients.openWindow('./')));
+});

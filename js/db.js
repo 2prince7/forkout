@@ -82,6 +82,14 @@ export const activateProgram = id => save(async () => {
   await run(client.from('program').update({ is_active: true }).eq('id', id));
 });
 
+// ---------- Rest-end notification ----------
+// Outside the save queue: if these fail nothing is lost, and there is no error to show.
+const soon = () => AbortSignal.timeout(8000);
+export const savePushSubscription = row => run(client.from('push_subscription').upsert(row).abortSignal(soon()));
+export const deletePushSubscription = endpoint => run(client.from('push_subscription').delete().eq('endpoint', endpoint).abortSignal(soon()));
+export const startRest = (seconds, message) => run(client.rpc('start_rest', { p_seconds: seconds, p_message: message }).abortSignal(soon()));
+export const cancelRest = () => run(client.rpc('cancel_rest').abortSignal(soon()));
+
 // ---------- Finished workouts ----------
 // Every step can be repeated safely: if the signal drops halfway, the next try completes it.
 export async function sendWorkout(w) {

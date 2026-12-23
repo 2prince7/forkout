@@ -20,10 +20,12 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/device.js` | Sound and screen lock |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
 | `js/ui.js` | Shared helpers: numbers, text, messages |
+| `js/rest-alert.js` | Rest-end notification |
 | `js/screens/` | One file per screen |
 | `js/vendor/supabase.js` | supabase-js 2.120.0 |
 | `sw.js` | Keeps a copy of the app files, to open it without signal. New files must be added to its list |
-| `database/` | Database schema: SQL script and diagram |
+| `database/` | Database schema: SQL script, diagram and later changes |
+| `supabase/functions/rest-alert/` | Server function that sends the rest-end notification |
 
 ## Running it locally
 
@@ -37,6 +39,6 @@ and open `http://localhost:8000`. It works on the real data: every change is sav
 
 ## Database
 
-`database/gym_schema.sql` describes the schema as it is now, already installed, and must not be run again. Later changes are kept in `database/migrations/`.
+`database/gym_schema.sql` describes the schema as it is now, already installed, and must not be run again. Later changes are kept in `database/migrations/`; the tables of the rest-end notification are only there.
 
 The code only contains the Supabase publishable key. Data is protected by the login and by the RLS rules. The `secret` key and the database password must never be added here.
