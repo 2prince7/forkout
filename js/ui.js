@@ -8,6 +8,9 @@ export const esc = text => String(text ?? '').replace(/[&<>"']/g, c => '&#' + c.
 // 62.5 → "62,5"
 export const formatKg = value => value == null ? '' : String(value).replace('.', ',');
 
+// 95 → "1:35"
+export const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
 // Reads a number typed with a comma or a dot. Out of range → undefined.
 export function readNumber(text, { min = 0, max = 9999, integer = true } = {}) {
   const clean = String(text).trim().replace(',', '.');

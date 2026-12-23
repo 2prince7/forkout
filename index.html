@@ -18,6 +18,16 @@
   <main id="app">
     <div id="screen"><p class="pad dim">Carico…</p></div>
     <nav id="nav" hidden></nav>
+    <div id="workout-footer" hidden></div>
+    <div id="rest" role="dialog" aria-label="Recupero" hidden>
+      <div id="rest-level"></div>
+      <div class="rest-body"><h2 id="rest-title">Recupero</h2><p class="num" id="rest-clock"></p><p id="rest-next"></p></div>
+      <div class="rest-buttons">
+        <div class="steppers" id="rest-adjust"><button class="ghost" data-action="adjustRest" data-by="-15">−15 s</button><button class="ghost" data-action="adjustRest" data-by="15">+15 s</button></div>
+        <button class="main" id="rest-skip" data-action="endRest">Salta recupero</button>
+        <button class="wide" data-action="shrinkRest">Torna all'esercizio</button>
+      </div>
+    </div>
     <div id="toast" role="status" hidden></div>
   </main>
   <noscript>Per usare Forkout serve JavaScript.</noscript>

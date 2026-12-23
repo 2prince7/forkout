@@ -14,10 +14,15 @@ Files, code, comments and database structure are in English. The interface and t
 | `css/style.css` | All the styles |
 | `js/app.js` | Startup, button actions, fields and forms |
 | `js/state.js` | Data in memory and current screen |
+| `js/workout.js` | The workout in progress: sets, timers, weight changes |
 | `js/db.js` | Reads from and saves to Supabase |
+| `js/storage.js` | Data kept on the phone |
+| `js/device.js` | Sound and screen lock |
+| `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
 | `js/ui.js` | Shared helpers: numbers, text, messages |
 | `js/screens/` | One file per screen |
 | `js/vendor/supabase.js` | supabase-js 2.120.0 |
+| `sw.js` | Keeps a copy of the app files, to open it without signal. New files must be added to its list |
 | `database/` | Database schema: SQL script and diagram |
 
 ## Running it locally

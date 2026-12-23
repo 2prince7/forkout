@@ -1,5 +1,5 @@
 // Exercise catalog: search, edit, archive, new exercise.
-import { state, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
+import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
 import { esc } from '../ui.js';
 
 const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
@@ -32,6 +32,7 @@ export function exerciseList() {
   return found.map(e => {
     const details = [e.muscle_group, e.equipment, e.archived_at && 'Archiviato'].filter(Boolean).map(esc).join(' · ');
     const label = `<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span></span>`;
+    if (picking && openDay().exercises.some(item => item.exercise_id === e.id)) return `<li>${label}<span class="dim small">Già nel giorno</span></li>`;
     if (picking) return `<li>${label}<button class="ghost" data-action="pick" data-id="${e.id}">Scegli</button></li>`;
     const open = state.view.exerciseId === e.id;
     return `<li class="fold"><button data-action="openExercise" data-id="${e.id}" aria-expanded="${open}">${label}<span aria-hidden="true">${open ? '⌃' : '›'}</span></button>${open ? editor(e) : ''}</li>`;

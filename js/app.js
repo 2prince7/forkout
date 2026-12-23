@@ -7,6 +7,10 @@ import { loginScreen, login } from './screens/login.js';
 import { todayScreen } from './screens/today.js';
 import { programsScreen, itemSummary } from './screens/programs.js';
 import { exerciseList } from './screens/exercises.js';
+import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
+import * as training from './workout.js';
+import * as storage from './storage.js';
+import { unlockSound, keepScreenOn } from './device.js';
 
 const view = () => state.view;
 
@@ -15,16 +19,22 @@ const TABS = [
   ['today', 'Oggi', '<path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/>'],
   ['programs', 'Schede', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
 ];
+const SCREENS = { today: todayScreen, programs: programsScreen, workout: workoutScreen, finish: finishScreen };
 let lastPlace = '';
 function render() {
-  const place = [view().screen, view().segment, view().dayId, view().picking, view().pickedId].join();
+  const place = [view().screen, view().segment, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
   const scroll = place === lastPlace ? $('#screen').scrollTop : 0;
-  $('#screen').innerHTML = !state.signedIn ? loginScreen() : view().screen === 'today' ? todayScreen() : programsScreen();
+  $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
   lastPlace = place;
-  $('#nav').hidden = !state.signedIn;
+  const inWorkout = view().screen === 'workout';
+  $('#workout-footer').hidden = !inWorkout;
+  if (inWorkout) $('#workout-footer').innerHTML = workoutFooter();
+  $('#nav').hidden = !state.signedIn || inWorkout || view().screen === 'finish';
   $('#nav').innerHTML = TABS.map(([id, label, icon]) =>
     `<button data-action="go" data-id="${id}" ${view().screen === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</button>`).join('');
+  updateClocks(inWorkout);
+  keepScreenOn(inWorkout);
 }
 
 // ---------- Deletions with undo ----------
@@ -64,7 +74,11 @@ const move = (list, row, step) => {
 
 const actions = {
   undo: runUndo,
-  logout: () => db.auth.signOut({ scope: 'local' }),
+  logout() {
+    if (state.workout) return toast('Prima termina l\'allenamento in corso');
+    if (state.waiting) return toast('Prima invia gli allenamenti salvati sul telefono');
+    db.auth.signOut({ scope: 'local' });
+  },
   retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '' }); },
   segment({ id }) { Object.assign(view(), { segment: id, exerciseId: null, search: '', group: '' }); },
@@ -148,13 +162,74 @@ const actions = {
     view().exerciseId = null;
     toast(`${exercise.name} ${before ? 'riattivato' : 'archiviato'}`, () => { set(before); render(); });
   },
+
+  // Workout
+  startWorkout({ id }) {
+    flushDelete();
+    training.startWorkout(activeProgram().days.find(d => d.id === id), state.userId);
+    view().screen = 'workout';
+  },
+  resume() { state.workout.endedAt = null; view().screen = 'workout'; },
+  selectSet({ set }) {
+    Object.assign(state.workout, { hold: null, setIndex: +set });
+    training.currentSet().done = false;
+  },
+  step({ column, by }) {
+    const set = training.currentSet(), { min, max } = PERFORMED[column];
+    set[column] = Math.min(max, Math.max(min, Math.round((set[column] + +by) * 100) / 100));
+  },
+  addWeight({ by }) { training.currentSet().weight = +by; },
+  completeSet() { afterSet(training.completeSet()); },
+  startHold() {
+    training.endRest();
+    state.workout.hold = { startedAt: Date.now(), endsAt: Date.now() + training.currentSet().duration * 1000 };
+  },
+  stopHold() {
+    training.currentSet().duration = Math.max(1, Math.round((Date.now() - state.workout.hold.startedAt) / 1000));
+    afterSet(training.completeSet());
+  },
+  adjustRest({ by }) {
+    const { rest } = state.workout;
+    rest.endsAt += by * 1000;
+    rest.length = Math.max(rest.length, (rest.endsAt - Date.now()) / 1000);
+  },
+  endRest: training.endRest,
+  shrinkRest() { state.workout.rest.small = true; },
+  growRest() { state.workout.rest.small = false; },
+  moveExercise({ step }) { training.goToExercise(+step); },
+  nextOpen() {
+    const { exercises, index } = state.workout;
+    training.goToExercise(exercises.findIndex(e => e.sets.some(s => !s.done)) - index);
+  },
+  finish() {
+    Object.assign(state.workout, { hold: null, rest: null, endedAt: Date.now() });
+    view().screen = 'finish';
+  },
+  saveWorkout() {
+    const finished = training.closeWorkout(), outbox = [...storage.readOutbox(), finished];
+    storage.writeOutbox(outbox);
+    Object.assign(view(), { screen: 'today', todayId: null });
+    state.waiting = outbox.length;
+    cacheData();
+    sendWaiting().then(sent => { toast(sent ? 'Allenamento salvato' : 'Allenamento salvato sul telefono'); render(); });
+  },
+  discardWorkout() {
+    const discarded = state.workout;
+    state.workout = null;
+    view().screen = 'today';
+    toast('Allenamento eliminato', () => { state.workout = discarded; view().screen = 'finish'; training.saveWorkout(); render(); });
+  },
+  sendWaiting() { sendWaiting().then(sent => { toast(sent ? 'Allenamenti inviati' : 'Ancora nessuna connessione'); render(); }); },
 };
 
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
+  unlockSound();
   const { action, ...data } = button.dataset;
-  if (actions[action](data) !== false) render();
+  if (actions[action](data) === false) return;
+  if (state.signedIn) training.saveWorkout();
+  render();
 });
 
 // ---------- Edited fields ----------
@@ -165,7 +240,18 @@ const LIMITS = {
   duration_sec: { min: 1, max: 7200 }, weight_kg: { min: 0, max: 999.99, integer: false },
 };
 
+const PERFORMED = { reps: { min: 0, max: 999 }, duration: { min: 1, max: 7200 }, weight: { min: 0, max: 999.99, integer: false } };
+
 const fields = {
+  performed(input) {
+    const set = training.currentSet(), { column } = input.dataset, value = readNumber(input.value, PERFORMED[column]);
+    if (value === undefined) return reject(input, String(set[column]).replace('.', ','), 'Numero non valido');
+    set[column] = value;
+    training.saveWorkout();
+    if (column === 'weight') $('#load').innerHTML = loadHtml();
+    if (column === 'duration') $('[data-action=startHold]').textContent = `Avvia ${value} secondi`;
+  },
+  change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
   programName(input) { rename(input, openProgram(), 'program'); },
   dayName(input) { rename(input, openDay(), 'program_day'); },
   rest(input) {
@@ -272,12 +358,74 @@ document.addEventListener('submit', event => {
   forms[event.target.dataset.form]?.(event.target);
 });
 
+// ---------- Workout timers ----------
+function afterSet(result) {
+  if (result === 'finished') actions.finish();
+}
+setInterval(() => {
+  const result = training.checkTimers();
+  if (result) { afterSet(result); training.saveWorkout(); render(); }
+  else updateClocks(state.signedIn && view().screen === 'workout');
+}, 250);
+
+// ---------- Sending finished workouts ----------
+let sending = null;
+function sendWaiting() {
+  sending ??= sendAll().finally(() => { sending = null; });
+  return sending;
+}
+async function sendAll() {
+  try {
+    for (const workout of storage.readOutbox().filter(w => w.userId === state.userId)) {
+      await db.sendWorkout(workout);
+      storage.writeOutbox(storage.readOutbox().filter(w => w.id !== workout.id));
+    }
+  } catch (error) { console.error(error); }
+  state.waiting = storage.readOutbox().filter(w => w.userId === state.userId).length;
+  return state.waiting === 0;
+}
+async function sendQuietly() {
+  if (!state.signedIn || !state.waiting) return;
+  if (await sendWaiting() && view().screen === 'today') render();
+}
+addEventListener('online', sendQuietly);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (view().screen === 'workout') keepScreenOn(true);
+  sendQuietly();
+});
+
 // ---------- Startup ----------
+const cacheData = () => {
+  const { userId, exercises, programs, nextDayId } = state;
+  storage.writeCache({ userId, exercises, programs, nextDayId });
+};
+db.onAllSaved(() => { if (!pending) cacheData(); });
+
+const failAfter = ms => new Promise((_, fail) => setTimeout(fail, ms, new Error('Slow connection')));
+
+// Sends what is waiting and downloads the data. If the signal is missing or
+// too slow, the copy on the phone is used instead.
 async function load() {
-  Object.assign(state, await db.loadAll());
+  const saved = storage.readCache(), copy = saved?.userId === state.userId ? saved : null;
+  const download = (async () => {
+    // until a finished workout is sent, the copy on the phone is more recent than the database
+    if (!await sendWaiting() && copy) throw new Error('Workouts still to be sent');
+    return db.loadAll();
+  })();
+  try {
+    Object.assign(state, await (copy ? Promise.race([download, failAfter(6000)]) : download));
+    cacheData();
+  } catch (error) {
+    download.catch(() => {});
+    if (!copy) throw error;
+    Object.assign(state, copy);
+    toast('Senza connessione: vedi gli ultimi dati salvati');
+  }
 }
 async function start() {
-  $('#screen').innerHTML = '<p class="pad dim">Carico…</p>';
+  if (state.workout) render(); // the workout in progress does not need the network
+  else $('#screen').innerHTML = '<p class="pad dim">Carico…</p>';
   try {
     await load();
     render();
@@ -295,15 +443,21 @@ db.onSaveError(async error => {
 });
 
 db.auth.onAuthStateChange((event, session) => {
-  const signedIn = !!session;
-  if (signedIn === state.signedIn && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  state.signedIn = signedIn;
-  if (signedIn) {
+  const userId = session?.user.id ?? (event === 'SIGNED_OUT' ? null : db.storedUserId());
+  if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
+  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null });
+  resetView();
+  if (userId) {
+    training.restoreWorkout(userId);
+    if (state.workout) view().screen = state.workout.endedAt ? 'finish' : 'workout';
+    state.waiting = storage.readOutbox().filter(w => w.userId === userId).length;
     // outside the callback: supabase-js does not accept other calls inside it
     setTimeout(start);
   } else {
-    Object.assign(state, { exercises: [], programs: [], nextDayId: null });
-    resetView();
+    state.workout = null;
+    if (event === 'SIGNED_OUT') storage.writeCache(null);
     render();
   }
 });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(error => console.error(error));

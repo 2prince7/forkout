@@ -1,0 +1,87 @@
+// Workout in progress, rest panel and end-of-workout summary.
+import { workout, currentExercise, currentSet, weightChanges } from '../workout.js';
+import { loadDrawing } from '../load-drawing.js';
+import { $, esc, formatKg, formatTime, plural } from '../ui.js';
+
+const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
+const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? s.duration + ' s' : s.reps}`;
+
+export function workoutScreen() {
+  const w = workout(), exercise = currentExercise(), finished = w.setIndex < 0;
+  const nextOpen = w.exercises.find(e => e.sets.some(s => !s.done));
+  return `
+    <div class="top"><button class="back" data-action="go" data-id="today">‹ Oggi</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
+    ${w.rest?.small ? '<button class="rest-strip" data-action="growRest"><span>Recupero</span><span class="num" id="rest-small"></span></button>' : ''}
+    <div class="progress" aria-hidden="true">${w.exercises.map(e => `<i><b style="width:${e.sets.filter(s => s.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>
+    <div class="exercise-title"><p class="dim small">${esc(exercise.muscle_group ?? 'Esercizio')}, ${w.index + 1} di ${w.exercises.length}</p><h2>${esc(exercise.name)}</h2>
+      ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div>
+    <div id="load">${loadHtml()}</div>
+    ${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
+      <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per riaprirla' : 'da fare'}">
+        <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`).join('')}
+    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}`;
+}
+
+export function loadHtml() {
+  const exercise = currentExercise(), set = currentSet() ?? exercise.sets.at(-1), load = loadDrawing(exercise.equipment, set.weight);
+  return load ? `<div class="load">${load.drawing}<p class="small dim">${load.caption}</p></div>` : '<div class="no-load"></div>';
+}
+
+function openSet(set, index, exercise) {
+  const timed = !!set.duration, step = exercise.equipment === 'Manubri' ? 1 : 2.5;
+  if (workout().hold) return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}</h3>
+    <p class="num" id="hold-time"></p><button class="main" data-action="stopHold">Ferma e registra</button></div>`;
+  const stepper = (field, label, value, by, mode) => `<div><label class="dim small" for="${field}">${label}</label><div class="stepper">
+    <button data-action="step" data-column="${field}" data-by="${-by}" aria-label="${label}, diminuisci">−</button>
+    <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" value="${value}">
+    <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
+  return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
+    <div class="steppers">${set.weight == null ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
+      ${timed ? stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric') : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
+    ${set.weight == null ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
+    <button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${set.duration} secondi` : 'Serie fatta'}</button></div>`;
+}
+
+export const workoutFooter = () => {
+  const { index, exercises } = workout();
+  return `<button class="ghost" data-action="moveExercise" data-step="-1" ${index ? '' : 'disabled'}>‹ Precedente</button>
+    <button class="ghost" data-action="moveExercise" data-step="1" ${index < exercises.length - 1 ? '' : 'disabled'}>Successivo ›</button>`;
+};
+
+export function finishScreen() {
+  const w = workout(), sets = w.exercises.flatMap(e => e.sets), done = sets.filter(s => s.done), missing = sets.length - done.length;
+  const volume = Math.round(done.reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0)), changes = weightChanges();
+  return `
+    <div class="hero"><p>${esc(w.dayName)}</p><h1>${missing ? 'Finisci qui?' : 'Allenamento completo'}</h1>
+      <div class="figures"><p><span class="num">${Math.max(1, Math.round((w.endedAt - w.startedAt) / 60000))}</span>minuti</p><p><span class="num">${done.length}</span>serie fatte</p><p><span class="num">${volume.toLocaleString('it-IT')}</span>kg sollevati</p></div></div>
+    <div class="pad">
+      ${missing ? `<p style="margin-bottom:18px">${plural(missing, 'serie non fatta', 'serie non fatte')}: non ${missing === 1 ? 'verrà registrata' : 'verranno registrate'}.</p>` : ''}
+      <h2>${changes.length ? 'Aggiorno la scheda?' : 'Nessun peso da aggiornare'}</h2>
+      ${changes.length ? '<p class="dim" style="margin:6px 0 10px">Gli aumenti sono già spuntati. Le modifiche spuntate le ritrovi al prossimo allenamento.</p>' : ''}
+      ${changes.map((c, i) => `<label class="change"><input type="checkbox" id="change-${i}" data-field="change" data-key="${esc(c.key)}" ${c.checked ? 'checked' : ''}>
+        <span><b>${esc(c.name)}</b><br><span class="dim small">Serie ${c.sets.join(', ')}</span></span>
+        <span class="num">${c.before == null ? 'Vuoto' : formatKg(c.before)} → ${formatKg(c.after)} ${c.unit}</span></label>`).join('')}
+      <button class="main" style="margin-top:22px" data-action="saveWorkout" ${done.length ? '' : 'disabled'}>Salva allenamento</button>
+      <button class="wide" style="margin-top:6px" data-action="resume">Torna all'allenamento</button>
+      <p class="apart"><button class="link" data-action="discardWorkout">Elimina senza salvare</button></p></div>`;
+}
+
+// Updates clocks without redrawing the page.
+export function updateClocks(visible) {
+  const w = workout(), panel = $('#rest'), rest = w?.rest, now = Date.now();
+  panel.hidden = !(visible && rest && !rest.small);
+  if (!w || !visible || !$('#elapsed')) return;
+  $('#elapsed').textContent = formatTime((now - w.startedAt) / 1000);
+  if (w.hold && $('#hold-time')) $('#hold-time').textContent = formatTime(Math.ceil((w.hold.endsAt - now) / 1000));
+  if (!rest) return;
+  const left = (rest.endsAt - now) / 1000, over = left <= 0, clock = over ? '+' + formatTime(-left) : formatTime(Math.ceil(left));
+  if ($('#rest-small')) $('#rest-small').textContent = clock;
+  panel.classList.toggle('over', over);
+  $('#rest-clock').textContent = clock;
+  $('#rest-title').textContent = over ? 'Vai!' : 'Recupero';
+  $('#rest-skip').textContent = over ? 'Inizia la serie' : 'Salta recupero';
+  $('#rest-adjust').hidden = over;
+  $('#rest-level').style.transform = `scaleY(${Math.max(0, Math.min(1, left / rest.length))})`;
+  const exercise = currentExercise(), set = currentSet();
+  if (set) $('#rest-next').textContent = rest.of[0] === w.index ? `Poi serie ${w.setIndex + 1} di ${exercise.sets.length}: ${describe(set)}` : `Poi ${exercise.name}`;
+}

@@ -11,6 +11,12 @@ async function run(query) {
   return data;
 }
 
+// supabase-js keeps the login here. Without signal it cannot renew an expired
+// token and reports "no session", even if the user is still logged in.
+export function storedUserId() {
+  try { return JSON.parse(localStorage.getItem(`sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`))?.user?.id ?? null; } catch { return null; }
+}
+
 const byOrder = (a, b) => a.sort_order - b.sort_order;
 
 // Loads the catalog and the programs. Programs arrive already nested:
@@ -37,10 +43,13 @@ export async function loadAll() {
 // ---------- Saves ----------
 // Queued one after the other, so they arrive in the order they were made.
 let queue = Promise.resolve();
-let onError = () => {};
+let saving = 0;
+let onError = () => {}, onSaved = () => {};
 export const onSaveError = handler => { onError = handler; };
+export const onAllSaved = handler => { onSaved = handler; }; // the queue is empty and nothing failed
 function save(job) {
-  queue = queue.then(job).catch(error => onError(error));
+  saving++;
+  queue = queue.then(job).then(() => { if (--saving === 0) onSaved(); }, error => { saving--; return onError(error); });
   return queue;
 }
 
@@ -72,3 +81,28 @@ export const activateProgram = id => save(async () => {
   await run(client.from('program').update({ is_active: false }).eq('is_active', true));
   await run(client.from('program').update({ is_active: true }).eq('id', id));
 });
+
+// ---------- Finished workouts ----------
+// Every step can be repeated safely: if the signal drops halfway, the next try completes it.
+export async function sendWorkout(w) {
+  const itemIds = [...new Set(w.sets.map(s => s.itemId))], iso = time => new Date(time).toISOString();
+  // days and exercises may have been removed from the program in the meantime
+  const [days, items] = await Promise.all([
+    run(client.from('program_day').select('id').eq('id', w.dayId)),
+    run(client.from('program_exercise').select('id, sets:program_set(id, set_number)').in('id', itemIds)),
+  ]);
+  const existing = new Map(items.map(item => [item.id, item.sets]));
+  await run(client.from('workout_session').upsert({
+    id: w.id, program_day_id: days.length ? w.dayId : null, session_date: localDate(w.startedAt), started_at: iso(w.startedAt), ended_at: iso(w.endedAt),
+  }));
+  await run(client.from('workout_set').upsert(w.sets.map(s => ({
+    workout_session_id: w.id, program_exercise_id: existing.has(s.itemId) ? s.itemId : null, exercise_id: s.exerciseId, set_number: s.number,
+    reps: s.reps, duration_sec: s.duration, weight_kg: s.weight, rest_sec: s.restTaken, performed_at: iso(s.doneAt),
+  })), { onConflict: 'workout_session_id,exercise_id,set_number' }));
+  const confirmed = w.confirmed.map(([itemId, number]) => existing.get(itemId)?.find(s => s.set_number === number)?.id).filter(Boolean);
+  await run(client.rpc('end_workout_session', { p_session_id: w.id, p_confirmed_set_ids: confirmed }));
+}
+function localDate(time) {
+  const d = new Date(time);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}

@@ -20,7 +20,7 @@ export async function login(form) {
   if (!error) return; // app.js notices the login and loads the data
   button.disabled = false;
   $('#login-error').innerHTML = esc(
-    error.code === 'invalid_credentials' ? 'Email o password non corretti.'
+    error.code === 'invalid_credentials' || error.status === 400 ? 'Email o password non corretti.'
     : error.status === 429 ? 'Troppi tentativi. Riprova tra qualche minuto.'
     : 'Accesso non riuscito. Controlla la connessione e riprova.');
 }

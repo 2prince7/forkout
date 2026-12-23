@@ -72,7 +72,7 @@ function itemEditor(item, index, count) {
     <div class="actions"><button class="ghost" data-action="addSet">+ Serie</button>
       <button class="ghost" data-action="moveItem" data-step="-1" ${index ? '' : 'disabled'}>Sposta su</button>
       <button class="ghost" data-action="moveItem" data-step="1" ${index < count - 1 ? '' : 'disabled'}>Sposta giù</button></div>
-    <label class="field">Recupero, secondi<input id="rest" data-field="rest" inputmode="numeric" value="${item.rest_sec}"></label>
+    <label class="field">Recupero, secondi<input id="item-rest" data-field="rest" inputmode="numeric" value="${item.rest_sec}"></label>
     <label class="field">Note tecniche<input id="item-notes" data-field="itemNotes" maxlength="300" value="${esc(item.notes)}"></label>
     <p style="margin-top:14px;text-align:right"><button class="link" data-action="deleteItem">Togli dal giorno</button></p></div>`;
 }
