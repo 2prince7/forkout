@@ -22,13 +22,14 @@ const byOrder = (a, b) => a.sort_order - b.sort_order;
 // Loads the catalog and the programs. Programs arrive already nested:
 // program → program_day → program_exercise → program_set
 export async function loadAll() {
-  const [exercises, programs, next] = await Promise.all([
+  const [exercises, programs, next, last] = await Promise.all([
     run(client.from('exercise').select('id, name, muscle_group, equipment, notes, archived_at')),
     run(client.from('program').select(`id, name, is_active, created_at,
       days:program_day(id, name, sort_order,
         exercises:program_exercise(id, exercise_id, sort_order, rest_sec, notes,
           sets:program_set(set_number, reps_min, reps_max, duration_sec, weight_kg)))`).order('created_at')),
     run(client.rpc('next_program_day', {}, { get: true }).maybeSingle()),
+    run(client.from('workout_session').select('started_at, day:program_day(name)').not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(1).maybeSingle()),
   ]);
   for (const program of programs) {
     program.days.sort(byOrder);
@@ -37,7 +38,7 @@ export async function loadAll() {
       for (const item of day.exercises) item.sets.sort((a, b) => a.set_number - b.set_number);
     }
   }
-  return { exercises, programs, nextDayId: next?.id ?? null };
+  return { exercises, programs, nextDayId: next?.id ?? null, lastWorkout: last && { name: last.day?.name, startedAt: Date.parse(last.started_at) } };
 }
 
 // Finished workouts, the latest first: session → exercises in the order they were done → sets

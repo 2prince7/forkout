@@ -426,8 +426,8 @@ async function loadHistory() {
 
 // ---------- Startup ----------
 const cacheData = () => {
-  const { userId, exercises, programs, nextDayId } = state;
-  storage.writeCache({ userId, exercises, programs, nextDayId });
+  const { userId, exercises, programs, nextDayId, lastWorkout } = state;
+  storage.writeCache({ userId, exercises, programs, nextDayId, lastWorkout });
 };
 db.onAllSaved(() => { if (!pending) cacheData(); });
 
@@ -474,7 +474,7 @@ db.onSaveError(async error => {
 db.auth.onAuthStateChange((event, session) => {
   const userId = session?.user.id ?? (event === 'SIGNED_OUT' ? null : db.storedUserId());
   if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null, history: null });
+  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
   resetView();
   if (userId) {
     training.restoreWorkout(userId);

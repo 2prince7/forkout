@@ -39,6 +39,12 @@ export function describeWeight(sets) {
   return (low === high ? formatKg(low) : `${formatKg(low)}–${formatKg(high)}`) + ' kg';
 }
 
+// "oggi", "ieri", "3 giorni fa", then the date
+export function daysAgo(time) {
+  const midnight = t => new Date(t).setHours(0, 0, 0, 0), days = Math.round((midnight(Date.now()) - midnight(time)) / 86400000);
+  return days <= 0 ? 'oggi' : days === 1 ? 'ieri' : days < 7 ? `${days} giorni fa` : `il ${new Date(time).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`;
+}
+
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Bottom message, with an undo button when a function is passed.

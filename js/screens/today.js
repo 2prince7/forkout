@@ -1,8 +1,8 @@
 import { state, activeProgram, exerciseById } from '../state.js';
-import { esc, describeSets, describeWeight, plural } from '../ui.js';
+import { esc, describeSets, describeWeight, daysAgo, plural } from '../ui.js';
 
 export function todayScreen() {
-  const program = activeProgram(), { workout, waiting } = state;
+  const program = activeProgram(), { workout, waiting, lastWorkout } = state;
   const notice = waiting ? `<div class="notice"><p>${plural(waiting, 'allenamento salvato', 'allenamenti salvati')} sul telefono, da inviare quando torna la connessione.</p><button class="link" data-action="sendWaiting">Riprova ora</button></div>` : '';
   if (workout) return `
     <div class="hero"><p>Allenamento in corso</p><h1>${esc(workout.dayName)}</h1><button class="main" data-action="resume">Riprendi</button></div>
@@ -16,7 +16,8 @@ export function todayScreen() {
   const day = program.days.find(d => d.id === state.view.todayId)
     ?? program.days.find(d => d.id === state.nextDayId) ?? program.days[0];
   return `
-    <div class="hero"><p>Oggi tocca a</p><h1>${esc(day.name)}</h1>
+    <div class="hero">${lastWorkout ? `<p class="last-workout">Ultimo allenamento: <b>${esc(lastWorkout.name ?? 'Allenamento')}</b>, ${daysAgo(lastWorkout.startedAt)}</p>` : ''}
+      <p>Oggi tocca a</p><h1>${esc(day.name)}</h1>
       ${program.days.length > 1 ? `<div class="chips" role="group" aria-label="Cambia giorno">${program.days.map(d =>
         `<button data-action="chooseToday" data-id="${d.id}" aria-pressed="${d === day}">${esc(d.name.split(/\s[–-]\s/)[0])}</button>`).join('')}</div>` : ''}
       <button class="main" data-action="startWorkout" data-id="${day.id}" ${day.exercises.length ? '' : 'disabled'}>Inizia allenamento</button>

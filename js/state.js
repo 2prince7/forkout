@@ -19,7 +19,7 @@ const emptyView = () => ({
   allSessions: false,    // show the whole list of past workouts
 });
 
-export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, userId: null, workout: null, waiting: 0, history: null, historyFailed: false, view: emptyView() };
+export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, lastWorkout: null, userId: null, workout: null, waiting: 0, history: null, historyFailed: false, view: emptyView() };
 export const resetView = () => { state.view = emptyView(); };
 
 export const activeProgram = () => state.programs.find(p => p.is_active);

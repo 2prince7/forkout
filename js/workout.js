@@ -103,6 +103,7 @@ export function closeWorkout() {
   }
   const days = state.programs.find(p => p.is_active)?.days ?? [], done = days.findIndex(d => d.id === w.dayId);
   if (done >= 0) state.nextDayId = days[(done + 1) % days.length].id;
+  state.lastWorkout = { name: w.dayName, startedAt: w.startedAt };
   state.workout = null;
   return {
     id: w.id, userId: w.userId, dayId: w.dayId, startedAt: w.startedAt, endedAt: Math.max(w.startedAt, w.endedAt ?? Date.now()), confirmed,
