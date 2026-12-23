@@ -10,7 +10,7 @@ import { exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
-import { unlockSound, keepScreenOn } from './device.js';
+import { keepScreenOn } from './device.js';
 
 const view = () => state.view;
 
@@ -225,7 +225,6 @@ const actions = {
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
-  unlockSound();
   const { action, ...data } = button.dataset;
   if (actions[action](data) === false) return;
   if (state.signedIn) training.saveWorkout();

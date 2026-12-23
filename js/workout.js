@@ -2,7 +2,6 @@
 // only when it is finished, so it works without signal.
 import { state, exerciseById } from './state.js';
 import { readWorkout, writeWorkout } from './storage.js';
-import { beep } from './device.js';
 
 export const workout = () => state.workout;
 export const currentExercise = () => state.workout.exercises[state.workout.index];
@@ -54,7 +53,7 @@ export function completeSet(at = Date.now()) {
     next = firstOpenSet(open);
   }
   w.setIndex = next;
-  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: false, rung: false, of: [w.exercises.indexOf(exercise), exercise.sets.indexOf(set)] } : null;
+  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: false, of: [w.exercises.indexOf(exercise), exercise.sets.indexOf(set)] } : null;
   return 'next';
 }
 
@@ -117,15 +116,5 @@ export function closeWorkout() {
 export function checkTimers() {
   const w = state.workout;
   if (!w) return false;
-  if (w.rest && !w.rest.rung && Date.now() >= w.rest.endsAt) {
-    w.rest.rung = true;
-    if (Date.now() - w.rest.endsAt < 3000) beep(3);
-    saveWorkout();
-  }
-  if (w.hold && Date.now() >= w.hold.endsAt) {
-    const { endsAt } = w.hold;
-    if (Date.now() - endsAt < 3000) beep(2, 660);
-    return completeSet(endsAt);
-  }
-  return false;
+  return w.hold && Date.now() >= w.hold.endsAt ? completeSet(w.hold.endsAt) : false;
 }
