@@ -17,11 +17,10 @@ export function homeScreen() {
 
   const day = program.days.find(d => d.id === state.view.todayId)
     ?? program.days.find(d => d.id === state.nextDayId) ?? program.days[0];
-  const rests = [...new Set(day.exercises.map(item => item.rest_sec))]; // written once when it is the same for all
   return `
     <div class="hero">${GEAR}
       <p>Oggi tocca a</p><h1>${esc(day.name)}</h1>
-      <p class="small">${plural(day.exercises.length, 'esercizio', 'esercizi')}, ${plural(day.exercises.reduce((n, e) => n + e.sets.length, 0), 'serie', 'serie')}${rests.length === 1 ? `, recupero ${rests[0]} s` : ''}</p>
+      <p class="small">${plural(day.exercises.length, 'esercizio', 'esercizi')}, ${plural(day.exercises.reduce((n, e) => n + e.sets.length, 0), 'serie', 'serie')}</p>
       <button class="main" data-action="startWorkout" data-id="${day.id}" ${day.exercises.length ? '' : 'disabled'}>Inizia allenamento</button>
       ${lastWorkout ? `<p class="last-workout">Ultimo allenamento: <b>${esc(lastWorkout.name ?? 'Allenamento')}</b>, ${daysAgo(lastWorkout.startedAt)}</p>` : ''}
     </div>
@@ -32,7 +31,7 @@ export function homeScreen() {
     <div class="pad" style="padding-top:${program.days.length > 1 ? 4 : 20}px">${notice}
       <ul class="rows">${day.exercises.map(item => {
         const exercise = exerciseById(item.exercise_id);
-        return `<li>${exerciseIcon(exercise)}<span><b>${esc(exercise?.name)}</b>${groupTag(exercise)}<span class="dim small">${describeSets(item.sets)}${rests.length > 1 ? `, recupero ${item.rest_sec} s` : ''}</span>${item.notes ? `<span class="dim small note">${esc(item.notes)}</span>` : ''}</span>
+        return `<li>${exerciseIcon(exercise)}<span><b>${esc(exercise?.name)}</b>${groupTag(exercise)}<span class="dim small">${describeSets(item.sets)}</span>${item.notes ? `<span class="dim small note">${esc(item.notes)}</span>` : ''}</span>
           <span class="num">${describeWeight(item.sets)}</span></li>`;
       }).join('') || '<li>Nessun esercizio in questo giorno.</li>'}</ul>
     </div>`;
