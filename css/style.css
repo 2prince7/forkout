@@ -68,7 +68,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 
 /* ---------- Cards ---------- */
 .card { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
-.card > button { display: flex; width: 100%; text-align: left; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 0; }
+.card > button:not(.main) { display: flex; width: 100%; text-align: left; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 0; }
 .card > button > :nth-last-child(2) { flex: 1; }
 .card > button .num { flex: none; font-size: 18px; }
 .card .day-name { font-size: 18px; flex: initial; }
