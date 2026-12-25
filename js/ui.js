@@ -45,6 +45,8 @@ export function daysAgo(time) {
   return days <= 0 ? 'oggi' : days === 1 ? 'ieri' : days < 7 ? `${days} giorni fa` : `il ${new Date(time).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`;
 }
 
+export const backTo = (screen, label) => `<button class="back" data-action="go" data-id="${screen}">‹ ${label}</button>`;
+
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Bottom message, with an undo button when a function is passed.

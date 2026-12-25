@@ -17,6 +17,7 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/workout.js` | The workout in progress: sets, timers, weight changes |
 | `js/db.js` | Reads from and saves to Supabase |
 | `js/storage.js` | Data kept on the phone |
+| `js/theme.js` | Light and dark colors |
 | `js/device.js` | Keeps the screen on |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
 | `js/exercise-icon.js` | Round icon of each exercise |

@@ -8,6 +8,7 @@ import { todayScreen } from './screens/today.js';
 import { programsScreen, itemSummary } from './screens/programs.js';
 import { exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
+import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
@@ -16,12 +17,7 @@ import { keepScreenOn } from './device.js';
 const view = () => state.view;
 
 // ---------- Rendering ----------
-const TABS = [
-  ['today', 'Oggi', '<path d="M2 12h20M6 6v12M18 6v12M3 9v6M21 9v6"/>'],
-  ['programs', 'Schede', '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>'],
-  ['history', 'Storico', '<path d="M3 20h18M5 15l5-5 4 3 6-8"/>'],
-];
-const SCREENS = { today: todayScreen, programs: programsScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
+const SCREENS = { today: todayScreen, settings: settingsScreen, programs: programsScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
 let lastPlace = '';
 function render() {
   const place = [view().screen, view().segment, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
@@ -35,9 +31,7 @@ function render() {
   const inWorkout = view().screen === 'workout';
   $('#workout-footer').hidden = !inWorkout;
   if (inWorkout) $('#workout-footer').innerHTML = workoutFooter();
-  $('#nav').hidden = !state.signedIn || inWorkout || view().screen === 'finish';
-  $('#nav').innerHTML = TABS.map(([id, label, icon]) =>
-    `<button data-action="go" data-id="${id}" ${view().screen === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</button>`).join('');
+  $('#splash').hidden = true;
   updateClocks(inWorkout);
   keepScreenOn(inWorkout);
 }
@@ -87,6 +81,7 @@ const actions = {
   retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
   segment({ id }) { Object.assign(view(), { segment: id, exerciseId: null, search: '', group: '' }); },
+  chooseTheme({ id }) { window.theme.choose(id); },
   chooseToday({ id }) { view().todayId = id; },
 
   // History
@@ -263,6 +258,16 @@ const fields = {
   },
   change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
   chartExercise(input) { view().chartId = input.value; render(); },
+  async userName(input) {
+    const before = state.userName, name = input.value.trim();
+    const show = value => { state.userName = value; if ($('#user-name')) { $('#user-name').value = value; $('#name-badge').innerHTML = nameBadge(value); } };
+    show(name);
+    try { await db.saveUserName(name); } catch (error) {
+      console.error(error);
+      show(before);
+      toast('Nome non salvato. Controlla la connessione e riprova.');
+    }
+  },
   programName(input) { rename(input, openProgram(), 'program'); },
   dayName(input) { rename(input, openDay(), 'program_day'); },
   rest(input) {
@@ -457,12 +462,13 @@ async function load() {
 }
 async function start() {
   if (state.workout) render(); // the workout in progress does not need the network
-  else $('#screen').innerHTML = '<p class="pad dim">Carico…</p>';
+  else $('#splash').hidden = false;
   try {
     await load();
     render();
   } catch (error) {
     console.error(error);
+    $('#splash').hidden = true;
     $('#screen').innerHTML = `<div class="pad"><h1>Dati non disponibili</h1><p style="margin:12px 0 18px">Non riesco a leggere i tuoi dati. Controlla la connessione e riprova.</p><button class="main" data-action="retry">Riprova</button></div>`;
   }
 }
@@ -475,9 +481,9 @@ db.onSaveError(async error => {
 });
 
 db.auth.onAuthStateChange((event, session) => {
-  const userId = session?.user.id ?? (event === 'SIGNED_OUT' ? null : db.storedUserId());
+  const user = session?.user ?? (event === 'SIGNED_OUT' ? null : db.storedUser()), userId = user?.id ?? null;
   if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  Object.assign(state, { userId, signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
+  Object.assign(state, { userId, userName: user?.user_metadata?.name ?? '', signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
   resetView();
   if (userId) {
     training.restoreWorkout(userId);

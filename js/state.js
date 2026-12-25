@@ -4,7 +4,7 @@ export const MUSCLE_GROUPS = ['Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti
 export const EQUIPMENT = ['Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
 
 const emptyView = () => ({
-  screen: 'today',       // today | programs | history | workout | finish
+  screen: 'today',       // today | settings | programs | history | workout | finish
   segment: 'programs',   // programs | exercises
   todayId: null,         // day chosen on the Today screen
   programId: null,       // open program
@@ -19,7 +19,7 @@ const emptyView = () => ({
   allSessions: false,    // show the whole list of past workouts
 });
 
-export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, lastWorkout: null, userId: null, workout: null, waiting: 0, history: null, historyFailed: false, view: emptyView() };
+export const state = { signedIn: false, exercises: [], programs: [], nextDayId: null, lastWorkout: null, userId: null, userName: '', workout: null, waiting: 0, history: null, historyFailed: false, view: emptyView() };
 export const resetView = () => { state.view = emptyView(); };
 
 export const activeProgram = () => state.programs.find(p => p.is_active);

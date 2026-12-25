@@ -1,13 +1,13 @@
 // Programs: list of days, day editor, adding an exercise.
 import { state, openProgram, openDay, exerciseById } from '../state.js';
-import { esc, formatKg, describeSets, describeWeight, plural } from '../ui.js';
+import { esc, formatKg, describeSets, describeWeight, plural, backTo } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 import { exercisesScreen, exercisePicker } from './exercises.js';
 
 export function programsScreen() {
   const { view } = state;
   if (openDay()) return view.picking ? addExerciseScreen() : dayScreen();
-  return `<div class="pad"><h1>Schede</h1>
+  return `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Schede</h1>
     <div class="segments">
       <button data-action="segment" data-id="programs" aria-pressed="${view.segment === 'programs'}">Schede</button>
       <button data-action="segment" data-id="exercises" aria-pressed="${view.segment === 'exercises'}">Esercizi</button>

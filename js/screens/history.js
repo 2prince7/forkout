@@ -1,18 +1,20 @@
 // Past workouts and how the weight of one exercise changed over time.
 import { state, exerciseById } from '../state.js';
-import { $, esc, formatKg, plural } from '../ui.js';
+import { $, esc, formatKg, plural, backTo } from '../ui.js';
 
 const FIRST_ROWS = 15;
+// grey shapes in place of the chart and the list, while they load
+const PLACEHOLDER = `<div role="status" aria-label="Caricamento"><div class="blank" style="height:330px"></div>${'<div class="blank" style="height:68px"></div>'.repeat(4)}</div>`;
 const date = (time, options) => new Date(time).toLocaleDateString('it-IT', options);
 const shortDate = time => date(time, { day: 'numeric', month: 'short', ...(new Date(time).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
 
 export function historyScreen() {
   const { history, waiting } = state;
   const notice = waiting ? `<div class="notice" style="margin-top:16px"><p>${plural(waiting, 'allenamento salvato', 'allenamenti salvati')} sul telefono, non ancora in questo elenco.</p><button class="link" data-action="sendWaiting">Invia ora</button></div>` : '';
-  const page = content => `<div class="pad"><h1>Storico</h1>${notice}${content}</div>`;
+  const page = content => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Storico</h1>${notice}${content}</div>`;
   if (!history) return page(state.historyFailed
     ? '<p style="margin:12px 0 18px">Per vedere lo storico serve la connessione.</p><button class="main" data-action="loadHistory">Riprova</button>'
-    : '<p class="dim" style="margin-top:12px">Carico…</p>');
+    : PLACEHOLDER);
   if (!history.length) return page('<p style="margin-top:12px">Qui troverai gli allenamenti salvati e come cambiano i pesi.</p>');
 
   const { sessionId, allSessions } = state.view, shown = allSessions ? history : history.slice(0, FIRST_ROWS);

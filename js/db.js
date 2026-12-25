@@ -13,8 +13,14 @@ async function run(query) {
 
 // supabase-js keeps the login here. Without signal it cannot renew an expired
 // token and reports "no session", even if the user is still logged in.
-export function storedUserId() {
-  try { return JSON.parse(localStorage.getItem(`sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`))?.user?.id ?? null; } catch { return null; }
+export function storedUser() {
+  try { return JSON.parse(localStorage.getItem(`sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`))?.user ?? null; } catch { return null; }
+}
+
+// The name belongs to the account, so it is the same on every device.
+export async function saveUserName(name) {
+  const { error } = await auth.updateUser({ data: { name } });
+  if (error) throw error;
 }
 
 const byOrder = (a, b) => a.sort_order - b.sort_order;

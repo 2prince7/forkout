@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://sdhqonulnltexuurrtjs.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#fcf4f4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f0808" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fcf4f4">
+  <script src="js/theme.js"></script>
   <!-- iPhone "Add to Home Screen" -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -17,8 +17,13 @@
 </head>
 <body>
   <main id="app">
-    <div id="screen"><p class="pad dim">Carico…</p></div>
-    <nav id="nav" hidden></nav>
+    <div id="screen"></div>
+    <div id="splash" role="status" aria-label="Caricamento">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="118" fill="#c4201a"/>
+        <g fill="#fff"><rect x="238" y="200" width="36" height="236" rx="18"/><path d="M176 84a14 14 0 0 1 28 0v84h20V84a14 14 0 0 1 28 0v84h8V84a14 14 0 0 1 28 0v84h20V84a14 14 0 0 1 28 0v100c0 44-34 72-80 72s-80-28-80-72z"/></g>
+        <rect class="plate second" x="136" y="296" width="240" height="44" rx="14" fill="#ffd21f"/><rect class="plate first" x="172" y="350" width="168" height="34" rx="12" fill="#201514"/></svg>
+      <p>Forkout</p>
+    </div>
     <div id="workout-footer" hidden></div>
     <div id="rest" role="dialog" aria-label="Recupero" hidden>
       <div id="rest-level"></div>
