@@ -4,9 +4,8 @@ export const MUSCLE_GROUPS = ['Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti
 export const EQUIPMENT = ['Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'];
 
 const emptyView = () => ({
-  screen: 'today',       // today | settings | programs | history | workout | finish
-  segment: 'programs',   // programs | exercises
-  todayId: null,         // day chosen on the Today screen
+  screen: 'home',        // home | settings | programs | exercises | history | workout | finish
+  todayId: null,         // day chosen on the Home screen
   programId: null,       // open program
   dayId: null,           // open day
   itemId: null,          // open exercise of the day

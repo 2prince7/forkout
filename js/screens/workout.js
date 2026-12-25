@@ -11,7 +11,7 @@ export function workoutScreen() {
   const w = workout(), exercise = currentExercise(), finished = w.setIndex < 0;
   const nextOpen = w.exercises.find(e => e.sets.some(s => !s.done));
   return `
-    <div class="top"><button class="back" data-action="go" data-id="today">‹ Oggi</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
+    <div class="top"><button class="back" data-action="go" data-id="home">‹ Home</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
     ${w.rest?.small ? '<button class="rest-strip" data-action="growRest"><span>Recupero</span><span class="num" id="rest-small"></span></button>' : ''}
     <div class="progress" aria-hidden="true">${w.exercises.map(e => `<i><b style="width:${e.sets.filter(s => s.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>
     <div class="exercise-title">${exerciseIcon(exercise)}<div><p class="dim small">${esc(exercise.muscle_group ?? 'Esercizio')}, ${w.index + 1} di ${w.exercises.length}</p><h2>${esc(exercise.name)}</h2>

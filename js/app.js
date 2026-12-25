@@ -4,9 +4,9 @@ import { state, resetView, activeProgram, openProgram, openDay, openItem, exerci
 import { $, readNumber, describeWeight, toast, hideToast, runUndo } from './ui.js';
 import * as db from './db.js';
 import { loginScreen, login } from './screens/login.js';
-import { todayScreen } from './screens/today.js';
+import { homeScreen } from './screens/home.js';
 import { programsScreen, itemSummary } from './screens/programs.js';
-import { exerciseList } from './screens/exercises.js';
+import { exercisesScreen, exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
 import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
@@ -17,10 +17,10 @@ import { keepScreenOn } from './device.js';
 const view = () => state.view;
 
 // ---------- Rendering ----------
-const SCREENS = { today: todayScreen, settings: settingsScreen, programs: programsScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
+const SCREENS = { home: homeScreen, settings: settingsScreen, programs: programsScreen, exercises: exercisesScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
 let lastPlace = '';
 function render() {
-  const place = [view().screen, view().segment, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
+  const place = [view().screen, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
   const scroll = place === lastPlace ? $('#screen').scrollTop : 0;
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
@@ -80,7 +80,6 @@ const actions = {
   },
   retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
-  segment({ id }) { Object.assign(view(), { segment: id, exerciseId: null, search: '', group: '' }); },
   chooseTheme({ id }) { window.theme.choose(id); },
   chooseToday({ id }) { view().todayId = id; },
 
@@ -94,7 +93,7 @@ const actions = {
     const program = { id: newId(), name: 'Nuova scheda', is_active: !activeProgram(), days: [] };
     state.programs.push(program);
     db.insertRow('program', { id: program.id, name: program.name, is_active: program.is_active });
-    Object.assign(view(), { screen: 'programs', segment: 'programs', programId: program.id });
+    Object.assign(view(), { screen: 'programs', programId: program.id });
   },
   openProgram({ id }) { view().programId = id; },
   activate() {
@@ -213,7 +212,7 @@ const actions = {
   saveWorkout() {
     const finished = training.closeWorkout(), outbox = [...storage.readOutbox(), finished];
     storage.writeOutbox(outbox);
-    Object.assign(view(), { screen: 'today', todayId: null });
+    Object.assign(view(), { screen: 'home', todayId: null });
     state.waiting = outbox.length;
     cacheData();
     sendWaiting().then(sent => { toast(sent ? 'Allenamento salvato' : 'Allenamento salvato sul telefono'); render(); });
@@ -221,7 +220,7 @@ const actions = {
   discardWorkout() {
     const discarded = state.workout;
     state.workout = null;
-    view().screen = 'today';
+    view().screen = 'home';
     toast('Allenamento eliminato', () => { state.workout = discarded; view().screen = 'finish'; training.saveWorkout(); render(); });
   },
   sendWaiting() { sendWaiting().then(sent => { toast(sent ? 'Allenamenti inviati' : 'Ancora nessuna connessione'); if (view().screen === 'history') loadHistory(); render(); }); },
@@ -406,7 +405,7 @@ async function sendAll() {
 }
 async function sendQuietly() {
   if (!state.signedIn || !state.waiting) return;
-  if (await sendWaiting() && view().screen === 'today') render();
+  if (await sendWaiting() && view().screen === 'home') render();
 }
 addEventListener('online', sendQuietly);
 document.addEventListener('visibilitychange', () => {

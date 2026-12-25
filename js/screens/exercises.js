@@ -1,6 +1,6 @@
 // Exercise catalog: search, edit, archive, new exercise.
 import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
-import { esc } from '../ui.js';
+import { esc, backTo } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 
 const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
@@ -12,7 +12,8 @@ const filters = () => `
 
 export const exercisePicker = filters;
 
-export const exercisesScreen = () => `${filters()}
+export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Esercizi</h1>
+  ${filters()}
   <h2 class="section">Nuovo esercizio</h2>
   <form class="card padded" data-form="newExercise">
     <label class="field" style="margin-top:0">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
@@ -21,7 +22,7 @@ export const exercisesScreen = () => `${filters()}
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
     </div>
     <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
-  </form>`;
+  </form></div>`;
 
 export function exerciseList() {
   const { search, group, picking } = state.view, text = search.trim().toLowerCase();

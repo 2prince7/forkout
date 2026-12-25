@@ -75,7 +75,7 @@ input, select { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px so
 /* The colored card at the top of a screen */
 .hero { margin: 20px 16px 0; padding: 20px; border-radius: 22px; box-shadow: var(--shadow); background: radial-gradient(120% 150% at 100% 0, var(--tint-strong), transparent 62%), radial-gradient(90% 120% at 0 100%, color-mix(in srgb, var(--tint-strong) 55%, transparent), transparent 70%), var(--tint); }
 .hero .main { margin-top: 18px; }
-/* Small button in the corner of the Today card */
+/* Small button in the corner of the Home card */
 .gear { float: right; width: 44px; padding: 0; margin: -8px -8px 0 10px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 55%, transparent); }
 .gear svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .section { padding: 8px 4px 10px; }
@@ -205,8 +205,14 @@ input, select { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px so
 .profile input::placeholder { color: var(--ink); opacity: .6; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
 .tile { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 16px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
-.tile b { font-size: 18px; margin: 12px 0 2px; }
+.tile > b { font-size: 18px; margin: 12px 0 2px; }
 .tile .small { line-height: 1.3; }
+.tile .small b { color: var(--ink); overflow-wrap: anywhere; }
+/* the programs take the whole first row */
+.tile:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.tile:first-child .icon { grid-row: span 2; }
+.tile:first-child > b { margin: 0; align-self: end; }
+.tile:first-child .small { align-self: start; }
 
 /* ---------- Loading ---------- */
 #splash { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 20px; padding-bottom: 6vh; background: radial-gradient(90% 60% at 100% 0, var(--tint-strong), transparent 70%), radial-gradient(90% 60% at 0 100%, var(--tint-strong), transparent 70%), var(--bg); }
