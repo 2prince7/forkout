@@ -55,6 +55,8 @@ button { cursor: pointer; border: 0; background: none; min-height: 44px; padding
 button:active { opacity: .75; }
 button:disabled { opacity: .4; cursor: default; }
 input, select { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px solid transparent; border-radius: 13px; background: var(--soft); padding: 0 13px; }
+/* without this the iPhone draws lists shorter than the other fields */
+select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-overflow: ellipsis; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%23968c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l4-4 4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; }
 :focus-visible { outline: 2.5px solid var(--accent-text); outline-offset: 2px; }
 
 /* ---------- Page layout ---------- */
@@ -87,7 +89,7 @@ input, select { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px so
 #screen > .pad > .ghost.wide, .chips .ghost { background: var(--tint); }
 .back { padding: 0 14px 0 4px; font-weight: 600; color: var(--accent-text); }
 /* Rare or delicate actions: small and away from other buttons */
-.link { font-size: 14px; color: var(--dim); text-decoration: underline; padding: 0 4px; }
+.link { flex: none; font-size: 14px; color: var(--dim); text-decoration: underline; padding: 0 4px; }
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .chips button { background: var(--card); font-weight: 600; border: 2px solid transparent; box-shadow: var(--shadow); }
@@ -126,7 +128,7 @@ input, select { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px so
 /* ---------- Forms ---------- */
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
 .field input, .field select { margin-top: 5px; color: var(--ink); }
-#screen > .pad > .field > input, #screen > .pad > .field > select { background: var(--card); box-shadow: var(--shadow); }
+#screen > .pad > .field > input, #screen > .pad > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
 .set-row { display: grid; grid-template-columns: 16px 1fr 1fr 1fr 40px; gap: 8px; align-items: center; margin-top: 8px; }
 .set-row.timed { grid-template-columns: 16px 1fr 1fr 40px; }
