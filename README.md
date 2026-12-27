@@ -1,6 +1,6 @@
 # Forkout
 
-Personal web app for the gym (and, later on, for the diet), used on the iPhone from the Home Screen.
+Personal web app for the gym (and, later on, for the diet), used on the iPhone from the Home Screen and in the browser of a computer. The layout follows the size of the window.
 
 Plain HTML, CSS and JavaScript, with no framework and no build step: the files in this repository are the ones that go online.
 
@@ -20,6 +20,7 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/theme.js` | Light and dark colors |
 | `js/device.js` | Keeps the screen on |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
+| `js/sidebar.js` | Menu on the left, only in wide windows |
 | `js/exercise-icon.js` | Round icon of each exercise |
 | `js/ui.js` | Shared helpers: numbers, text, messages |
 | `js/screens/` | One file per screen |

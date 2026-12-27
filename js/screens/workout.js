@@ -10,7 +10,7 @@ const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}
 export function workoutScreen() {
   const w = workout(), exercise = currentExercise(), finished = w.setIndex < 0;
   const nextOpen = w.exercises.find(e => e.sets.some(s => !s.done));
-  return `
+  return `<div class="training">
     <div class="top"><button class="back" data-action="go" data-id="home">‹ Home</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
     ${w.rest?.small ? '<button class="rest-strip" data-action="growRest"><span>Recupero</span><span class="num" id="rest-small"></span></button>' : ''}
     <div class="progress" aria-hidden="true">${w.exercises.map(e => `<i><b style="width:${e.sets.filter(s => s.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>
@@ -20,7 +20,7 @@ export function workoutScreen() {
     <div class="set-list">${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
       <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per riaprirla' : 'da fare'}">
         <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`).join('')}</div>
-    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}`;
+    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}</div>`;
 }
 
 export function loadHtml() {
@@ -54,7 +54,7 @@ export const workoutFooter = () => {
 export function finishScreen() {
   const w = workout(), sets = w.exercises.flatMap(e => e.sets), done = sets.filter(s => s.done), missing = sets.length - done.length;
   const volume = Math.round(done.reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0)), changes = weightChanges();
-  return `
+  return `<div class="finish">
     <div class="hero"><p>${esc(w.dayName)}</p><h1>${missing ? 'Finisci qui?' : 'Allenamento completo'}</h1>
       <div class="figures"><p><span class="num">${Math.max(1, Math.round((w.endedAt - w.startedAt) / 60000))}</span>minuti</p><p><span class="num">${done.length}</span>serie fatte</p><p><span class="num">${volume.toLocaleString('it-IT')}</span>kg sollevati</p></div></div>
     <div class="pad">
@@ -66,7 +66,7 @@ export function finishScreen() {
         <span class="num">${c.before == null ? 'Vuoto' : formatKg(c.before)} → ${formatKg(c.after)} ${c.unit}</span></label>`).join('')}
       <button class="main" style="margin-top:22px" data-action="saveWorkout" ${done.length ? '' : 'disabled'}>Salva allenamento</button>
       <button class="wide" style="margin-top:6px" data-action="resume">Torna all'allenamento</button>
-      <p class="apart"><button class="link" data-action="discardWorkout">Elimina senza salvare</button></p></div>`;
+      <p class="apart"><button class="link" data-action="discardWorkout">Elimina senza salvare</button></p></div></div>`;
 }
 
 // Updates clocks without redrawing the page.

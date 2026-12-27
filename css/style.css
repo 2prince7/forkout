@@ -64,7 +64,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 #screen { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .pad { padding: 20px 16px; }
 .pad > h1 { padding: 14px 4px 0; }
-#screen > .pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } /* room for the bottom message */
+#screen > .pad, .home > .pad, .finish > .pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } /* room for the bottom message */
 
 /* ---------- Cards ---------- */
 .card { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
@@ -128,7 +128,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 /* ---------- Forms ---------- */
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
 .field input, .field select { margin-top: 5px; color: var(--ink); }
-#screen > .pad > .field > input, #screen > .pad > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
+#screen > .pad > .field > input, .filters > .field > input, .filters > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
 .set-row { display: grid; grid-template-columns: 16px 1fr 1fr 1fr 40px; gap: 8px; align-items: center; margin-top: 8px; }
 .set-row.timed { grid-template-columns: 16px 1fr 1fr 40px; }
@@ -216,6 +216,9 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .tile:first-child > b { margin: 0; align-self: end; }
 .tile:first-child .small { align-self: start; }
 
+/* the account in use, above the logout */
+.account span { display: block; overflow-wrap: anywhere; }
+
 /* ---------- Loading ---------- */
 #splash { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 20px; padding-bottom: 6vh; background: radial-gradient(90% 60% at 100% 0, var(--tint-strong), transparent 70%), radial-gradient(90% 60% at 0 100%, var(--tint-strong), transparent 70%), var(--bg); }
 #splash svg { width: 124px; border-radius: 29px; box-shadow: 0 14px 40px rgb(0 0 0 / .22); }
@@ -245,3 +248,75 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 #chart circle { fill: var(--accent-text); stroke: var(--card); stroke-width: 2; }
 .done-exercise { padding: 6px 0; }
 .done-exercise .small { display: block; }
+
+/* ---------- Mouse ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .rows, .card { overflow: hidden; } /* the highlight follows the round corners */
+  .fold > button:hover, .card > button:not(.main):hover, .set-line:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .fold > button:focus-visible, .card > button:focus-visible, .set-line:focus-visible { outline-offset: -3px; }
+  .main:hover:enabled, .ghost:hover:enabled, .tile:hover, .gear:hover, .day-switch button:hover { filter: brightness(1.08); }
+  .link:hover { color: var(--ink); }
+}
+
+/* ---------- Wide windows ----------
+   Menu on the left, wider pages. The minimum height leaves out phones held sideways. */
+#sidebar { display: none; }
+@media (min-width: 900px) and (min-height: 500px) {
+  #app { max-width: none; display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+  #screen, #workout-footer { grid-column: 2; }
+
+  #sidebar { grid-row: 1 / -1; width: 236px; padding: 26px 14px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: var(--card); box-shadow: var(--shadow); }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 22px; font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  #sidebar button { flex: none; display: flex; align-items: center; gap: 13px; min-height: 48px; padding: 0 14px; font-weight: 600; text-align: left; }
+  #sidebar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #sidebar button:hover { background: var(--soft); }
+  #sidebar button[aria-current] { background: var(--tint); color: var(--accent-text); }
+  #sidebar .resume { justify-content: center; margin-top: 18px; background: var(--accent); color: #fff; }
+  #sidebar .resume:hover { background: var(--accent); filter: brightness(1.08); }
+  /* the menu takes their place */
+  .gear, .pad > .back[data-action=go] { display: none; }
+
+  .pad, .home, .finish { width: 100%; max-width: 1040px; margin-inline: auto; }
+  .pad { padding: 28px 32px; }
+  .pad > h1 { padding-top: 0; }
+  .narrow, .finish, .training { max-width: 700px; margin-inline: auto; }
+  .hero { margin: 28px 32px 0; padding: 28px; }
+
+  /* Home: the card at full width, the exercises below on two columns */
+  .home .hero { display: grid; grid-template-columns: 1fr 320px; column-gap: 40px; align-items: center; }
+  .home .hero > * { grid-column: 1; }
+  .home .hero > .day-switch, .home .hero > .main { grid-column: 2; margin-top: 0; }
+  .home .hero > .day-switch { grid-row: 1 / span 2; margin-bottom: 16px; }
+  .home .hero > .main { grid-row: 3 / span 2; }
+  .home .hero > h1 + .main { grid-row: 1 / span 2; }
+  .home .rows { columns: 2; column-gap: 0; }
+  .home .rows > li { break-inside: avoid; }
+
+  /* Filters and form stay still beside the list */
+  .catalog { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .catalog > * { grid-row: 1; }
+  .catalog > .rows { grid-column: 2; margin-top: 16px !important; }
+  .filters, .new-exercise { grid-column: 1; position: sticky; top: 16px; }
+  .new-exercise { top: 216px; margin-top: 200px; } /* below the two filters */
+
+  .past { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 16px; }
+  .past .card { margin-top: 0 !important; }
+  .past .section { padding-top: 0; }
+  .past > .weights { grid-area: 1 / 2; position: sticky; top: 28px; }
+  .past > .weights:empty { display: none; }
+  .past > .weights:empty + div { grid-column: 1 / -1; }
+  .days { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+  .tile, .tile:first-child { grid-column: auto; display: flex; align-items: flex-start; padding: 20px; }
+  .tile:first-child > b { margin: 12px 0 2px; align-self: auto; }
+
+  .login { flex-direction: row; }
+  .login .hero { margin: 28px 0 28px 28px; }
+  .login .pad { flex: 1; max-width: none; align-self: center; padding-inline: max(32px, calc(25vw - 200px)); }
+
+  #workout-footer { padding-inline: max(16px, calc(50% - 334px)); }
+  .rest-buttons { width: 100%; max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
+  #toast { left: auto; right: 28px; bottom: 28px; width: 420px; }
+}
