@@ -10,6 +10,7 @@ import { exercisesScreen, exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
 import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
+import { updateSidebar } from './sidebar.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
 import { keepScreenOn } from './device.js';
@@ -25,6 +26,7 @@ function render() {
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
   lastPlace = place;
+  updateSidebar();
   const inWorkout = view().screen === 'workout';
   $('#workout-footer').hidden = !inWorkout;
   if (inWorkout) $('#workout-footer').innerHTML = workoutFooter();
@@ -72,7 +74,7 @@ const actions = {
   undo: runUndo,
   logout() {
     if (state.workout) return toast('Prima termina l\'allenamento in corso');
-    if (state.waiting) return toast('Prima invia gli allenamenti salvati sul telefono');
+    if (state.waiting) return toast('Prima invia gli allenamenti salvati su questo dispositivo');
     db.auth.signOut({ scope: 'local' });
   },
   retry() { start(); return false; }, // false = do not redraw now
@@ -215,7 +217,7 @@ const actions = {
     Object.assign(view(), { screen: 'home', todayId: null });
     state.waiting = outbox.length;
     cacheData();
-    sendWaiting().then(sent => { toast(sent ? 'Allenamento salvato' : 'Allenamento salvato sul telefono'); render(); });
+    sendWaiting().then(sent => { toast(sent ? 'Allenamento salvato' : 'Allenamento salvato su questo dispositivo'); render(); });
   },
   discardWorkout() {
     const discarded = state.workout;
@@ -467,7 +469,7 @@ async function start() {
     render();
   } catch (error) {
     console.error(error);
-    $('#splash').hidden = true;
+    $('#splash').hidden = $('#sidebar').hidden = true;
     $('#screen').innerHTML = `<div class="pad"><h1>Dati non disponibili</h1><p style="margin:12px 0 18px">Non riesco a leggere i tuoi dati. Controlla la connessione e riprova.</p><button class="main" data-action="retry">Riprova</button></div>`;
   }
 }
@@ -482,7 +484,7 @@ db.onSaveError(async error => {
 db.auth.onAuthStateChange((event, session) => {
   const user = session?.user ?? (event === 'SIGNED_OUT' ? null : db.storedUser()), userId = user?.id ?? null;
   if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  Object.assign(state, { userId, userName: user?.user_metadata?.name ?? '', signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
+  Object.assign(state, { userId, userName: user?.user_metadata?.name ?? '', userEmail: user?.email ?? '', signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
   resetView();
   if (userId) {
     training.restoreWorkout(userId);

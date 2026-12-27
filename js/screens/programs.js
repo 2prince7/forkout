@@ -23,16 +23,16 @@ function programList() {
     <div style="margin:10px 0 18px">${program.is_active
       ? '<p class="dim">È la scheda attiva: i giorni si alternano in questo ordine.</p>'
       : `<button class="ghost" data-action="activate" ${program.days.length ? '' : 'disabled'}>Rendi attiva</button>`}</div>
-    ${program.days.map(day => `<div class="card"><button data-action="openDay" data-id="${day.id}">
+    <div class="days">${program.days.map(day => `<div class="card"><button data-action="openDay" data-id="${day.id}">
       <span class="icon letter" aria-hidden="true">${esc(day.name.trim()[0] ?? '')}</span><span><span class="num day-name">${esc(day.name)}</span><br><span class="dim small">${plural(day.exercises.length, 'esercizio', 'esercizi')}, ${day.exercises.reduce((n, e) => n + e.sets.length, 0)} serie</span></span>
-      <span aria-hidden="true">›</span></button></div>`).join('')}
+      <span aria-hidden="true">›</span></button></div>`).join('')}</div>
     <button class="ghost wide" data-action="addDay">+ Aggiungi giorno</button>
     ${program.is_active ? '' : '<p class="apart"><button class="link" data-action="deleteProgram">Elimina questa scheda</button></p>'}`;
 }
 
 function dayScreen() {
   const day = openDay(), program = openProgram(), index = program.days.indexOf(day);
-  return `<div class="pad">
+  return `<div class="pad narrow">
     <button class="back" data-action="closeDay">‹ ${esc(program.name)}</button>
     <label class="field" style="margin:6px 0 16px">Nome del giorno<input id="day-name" data-field="dayName" maxlength="60" value="${esc(day.name)}"></label>
     ${day.exercises.map((item, i) => itemCard(item, i, day.exercises.length)).join('') || '<p class="dim" style="margin-bottom:14px">Ancora nessun esercizio.</p>'}

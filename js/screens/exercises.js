@@ -5,16 +5,16 @@ import { exerciseIcon } from '../exercise-icon.js';
 
 const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
 
-const filters = () => `
+// "extra" goes below the list, or below the filters when the window is wide
+const filters = (extra = '') => `<div class="catalog"><div class="filters">
   <label class="field">Cerca<input id="search" type="search" autocomplete="off" placeholder="es. panca" value="${esc(state.view.search)}"></label>
-  <label class="field">Gruppo muscolare<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label>
-  <ul class="rows" id="exercise-list" style="margin:10px 0 24px">${exerciseList()}</ul>`;
+  <label class="field">Gruppo muscolare<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label></div>
+  <ul class="rows" id="exercise-list" style="margin:10px 0 24px">${exerciseList()}</ul>${extra}</div>`;
 
-export const exercisePicker = filters;
+export const exercisePicker = () => filters();
 
 export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Esercizi</h1>
-  ${filters()}
-  <h2 class="section">Nuovo esercizio</h2>
+  ${filters(`<div class="new-exercise"><h2 class="section">Nuovo esercizio</h2>
   <form class="card padded" data-form="newExercise">
     <label class="field" style="margin-top:0">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
     <div class="grid2">
@@ -22,7 +22,7 @@ export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Imp
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
     </div>
     <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
-  </form></div>`;
+  </form></div>`)}</div>`;
 
 export function exerciseList() {
   const { search, group, picking } = state.view, text = search.trim().toLowerCase();

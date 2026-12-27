@@ -10,7 +10,7 @@ const shortDate = time => date(time, { day: 'numeric', month: 'short', ...(new D
 
 export function historyScreen() {
   const { history, waiting } = state;
-  const notice = waiting ? `<div class="notice" style="margin-top:16px"><p>${plural(waiting, 'allenamento salvato', 'allenamenti salvati')} sul telefono, non ancora in questo elenco.</p><button class="link" data-action="sendWaiting">Invia ora</button></div>` : '';
+  const notice = waiting ? `<div class="notice" style="margin-top:16px"><p>${plural(waiting, 'allenamento salvato', 'allenamenti salvati')} su questo dispositivo, non ancora in questo elenco.</p><button class="link" data-action="sendWaiting">Invia ora</button></div>` : '';
   const page = content => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Storico</h1>${notice}${content}</div>`;
   if (!history) return page(state.historyFailed
     ? '<p style="margin:12px 0 18px">Per vedere lo storico serve la connessione.</p><button class="main" data-action="loadHistory">Riprova</button>'
@@ -18,13 +18,13 @@ export function historyScreen() {
   if (!history.length) return page('<p style="margin-top:12px">Qui troverai gli allenamenti salvati e come cambiano i pesi.</p>');
 
   const { sessionId, allSessions } = state.view, shown = allSessions ? history : history.slice(0, FIRST_ROWS);
-  return page(`${weightSection()}
+  return page(`<div class="past"><div class="weights">${weightSection()}</div><div>
     <h2 class="section">Allenamenti</h2>
     <ul class="rows">${shown.map(s => `
       <li class="fold"><button data-action="openSession" data-id="${s.id}" aria-expanded="${s.id === sessionId}">
         <span class="icon letter" aria-hidden="true">${esc((s.name ?? 'Allenamento').trim()[0])}</span><span><b>${esc(s.name ?? 'Allenamento')}</b><span class="dim small">${date(s.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })}</span></span><span class="num">${s.minutes} min</span></button>
         ${s.id === sessionId ? `<div>${s.exercises.map(e => `<p class="done-exercise">${esc(exerciseById(e.id)?.name)}<span class="dim small">${describeDone(e.sets)}</span></p>`).join('')}</div>` : ''}</li>`).join('')}</ul>
-    ${shown.length < history.length ? '<p class="apart"><button class="ghost" data-action="showAllSessions">Mostra tutti</button></p>' : ''}`);
+    ${shown.length < history.length ? '<p class="apart"><button class="ghost" data-action="showAllSessions">Mostra tutti</button></p>' : ''}</div></div>`);
 }
 
 // "3 × 8, 60 kg" when all the sets are the same, otherwise one by one
