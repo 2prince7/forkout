@@ -205,16 +205,13 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .profile .icon { width: 58px; height: 58px; font-size: 25px; background: var(--card); color: var(--accent-text); }
 .profile input { background: none; font-size: 23px; font-weight: 750; letter-spacing: -.01em; padding: 0 6px; }
 .profile input::placeholder { color: var(--ink); opacity: .6; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-.tile { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 16px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
-.tile > b { font-size: 18px; margin: 12px 0 2px; }
-.tile .small { line-height: 1.3; }
+.tiles { display: grid; gap: 10px; margin-bottom: 18px; }
+/* icon on the left, title and text beside it */
+.tile { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; text-align: left; padding: 14px 16px; min-height: 76px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
+.tile .icon { grid-row: span 2; }
+.tile > b { font-size: 18px; align-self: end; }
+.tile .small { line-height: 1.3; align-self: start; }
 .tile .small b { color: var(--ink); overflow-wrap: anywhere; }
-/* the programs take the whole first row */
-.tile:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
-.tile:first-child .icon { grid-row: span 2; }
-.tile:first-child > b { margin: 0; align-self: end; }
-.tile:first-child .small { align-self: start; }
 
 /* the account in use, above the logout */
 .account span { display: block; overflow-wrap: anywhere; }
@@ -308,9 +305,9 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
   .past > .weights:empty + div { grid-column: 1 / -1; }
   .days { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
 
-  .tiles { grid-template-columns: repeat(3, 1fr); }
-  .tile, .tile:first-child { grid-column: auto; display: flex; align-items: flex-start; padding: 20px; }
-  .tile:first-child > b { margin: 12px 0 2px; align-self: auto; }
+  .tiles { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; padding: 20px; }
+  .tile > b { margin: 12px 0 2px; align-self: auto; }
 
   .login { flex-direction: row; }
   .login .hero { margin: 28px 0 28px 28px; }
