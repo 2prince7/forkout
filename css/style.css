@@ -5,7 +5,7 @@
    js/theme.js decides between light and dark. */
 :root {
   color-scheme: light;
-  --accent: #c4201a;
+  --accent: #8c1410;
   --bg: color-mix(in srgb, var(--accent) 5%, #fff);
   --card: #fff;
   --ink: #1b1515;
@@ -121,8 +121,8 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 
 .icon { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--group) 34%, var(--card)); color: color-mix(in srgb, var(--group) 62%, var(--ink)); }
 .icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.icon.accent { --group: var(--accent); }
-.icon.letter { --group: var(--accent); font-weight: 750; font-size: 19px; }
+.icon.accent { --group: var(--accent); color: var(--accent-text); }
+.icon.letter { --group: var(--accent); color: var(--accent-text); font-weight: 750; font-size: 19px; }
 .tag { display: inline-block; font-size: 13px; line-height: 1; padding: 4px 8px; margin: 3px 5px 3px 0; border-radius: 8px; background: color-mix(in srgb, var(--group) 22%, var(--card)); color: color-mix(in srgb, var(--group) 45%, var(--ink)); }
 
 /* ---------- Forms ---------- */
