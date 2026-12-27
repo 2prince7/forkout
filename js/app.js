@@ -24,9 +24,6 @@ function render() {
   const scroll = place === lastPlace ? $('#screen').scrollTop : 0;
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
-  // the row of days scrolls sideways: keep the chosen one in view
-  const chosenDay = $('.day-cards [aria-pressed=true]');
-  if (chosenDay) chosenDay.parentNode.scrollLeft = chosenDay.offsetLeft - (chosenDay.parentNode.clientWidth - chosenDay.clientWidth) / 2;
   lastPlace = place;
   const inWorkout = view().screen === 'workout';
   $('#workout-footer').hidden = !inWorkout;
@@ -81,7 +78,10 @@ const actions = {
   retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
   chooseTheme({ id }) { window.theme.choose(id); },
-  chooseToday({ id }) { view().todayId = id; },
+  stepDay({ step }) {
+    const { days } = activeProgram(), shown = days.find(d => d.id === (view().todayId ?? state.nextDayId)) ?? days[0];
+    view().todayId = days[(days.indexOf(shown) + +step + days.length) % days.length].id;
+  },
 
   // History
   loadHistory() { loadHistory(); },

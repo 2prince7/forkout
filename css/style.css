@@ -99,13 +99,13 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .segments button { border-radius: 13px; font-weight: 600; padding: 0 6px; }
 .segments [aria-pressed=true] { background: var(--card); }
 
-/* Days to choose from: a row that scrolls sideways */
-.day-cards { display: flex; gap: 10px; overflow-x: auto; padding: 16px; scrollbar-width: none; }
-.day-cards::-webkit-scrollbar { display: none; }
-.day-cards button { flex: 1 0 126px; text-align: left; background: var(--card); border: 2px solid transparent; border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px; }
-.day-cards [aria-pressed=true] { border-color: var(--accent-text); }
-.day-cards .num { display: block; font-size: 20px; }
-.day-cards b { display: block; line-height: 1.25; }
+/* Arrows to change day, inside the Home card */
+.day-switch { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.day-switch button { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 55%, transparent); touch-action: manipulation; }
+.day-switch svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.day-switch p { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.day-switch span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; opacity: .6; }
+.day-switch .chosen { background: var(--ink); color: var(--bg); opacity: 1; }
 
 /* ---------- Lists ---------- */
 .rows { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 6px 0; }
