@@ -46,7 +46,7 @@ create table public.exercise (
   name          text not null check (btrim(name) <> ''),   -- user content, e.g. "Lat machine presa larga"
   muscle_group  public.muscle_group,
   equipment     public.equipment,
-  notes         text,                                       -- general execution notes
+  notes         text,                                       -- technique notes, shared by all the programs
   archived_at   timestamptz,                                -- NULL = active; set = hidden from lists and new programs
   created_at    timestamptz not null default now(),
   unique (user_id, name)
@@ -84,7 +84,7 @@ create table public.program_exercise (
   exercise_id     uuid not null references public.exercise (id) on delete restrict,
   sort_order      smallint not null default 1,             -- execution order within the day
   rest_sec        integer not null default 90 check (rest_sec >= 0),
-  notes           text                                     -- technique notes
+  notes           text                                     -- no longer used: see exercise.notes
 );
 create index on public.program_exercise (program_day_id, sort_order);
 create index on public.program_exercise (exercise_id);

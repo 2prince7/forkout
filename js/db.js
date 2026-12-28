@@ -32,7 +32,7 @@ export async function loadAll() {
     run(client.from('exercise').select('id, name, muscle_group, equipment, notes, archived_at')),
     run(client.from('program').select(`id, name, is_active, created_at,
       days:program_day(id, name, sort_order,
-        exercises:program_exercise(id, exercise_id, sort_order, rest_sec, notes,
+        exercises:program_exercise(id, exercise_id, sort_order, rest_sec,
           sets:program_set(set_number, reps_min, reps_max, duration_sec, weight_kg)))`).order('created_at')),
     run(client.rpc('next_program_day', {}, { get: true }).maybeSingle()),
     run(client.from('workout_session').select('started_at, day:program_day(name)').not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(1).maybeSingle()),

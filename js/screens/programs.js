@@ -56,10 +56,12 @@ function itemCard(item, index, count) {
 }
 
 function itemEditor(item, index, count) {
+  const { notes } = exerciseById(item.exercise_id) ?? {};
   const timed = item.sets.some(s => s.duration_sec), minutes = item.sets.some(s => s.duration_sec > 60), unit = minutes ? 'Minuti' : 'Secondi';
   const input = (i, field, value, label, mode) =>
     `<input id="${field}-${i}" data-field="set" data-set="${i}" data-column="${field}" ${minutes && field === 'duration_sec' ? 'data-minutes' : ''} inputmode="${mode}" autocomplete="off" aria-label="${label}, serie ${i + 1}" placeholder="–" value="${value ?? ''}">`;
   return `<div class="editor">
+    ${notes ? `<p class="small">${esc(notes)}</p>` : ''}
     <div class="set-row ${timed ? 'timed' : ''} dim small" aria-hidden="true"><span></span>${timed ? `<span>${unit}</span>` : '<span>Rip.</span><span>Fino a</span>'}<span>Peso, kg</span><span></span></div>
     ${item.sets.map((s, i) => `<div class="set-row ${timed ? 'timed' : ''}"><span class="num">${i + 1}</span>
       ${timed ? input(i, 'duration_sec', minutes ? toMinutes(s.duration_sec) : s.duration_sec, unit, minutes ? 'decimal' : 'numeric')
@@ -70,7 +72,6 @@ function itemEditor(item, index, count) {
       <button class="ghost" data-action="moveItem" data-step="-1" ${index ? '' : 'disabled'}>Sposta su</button>
       <button class="ghost" data-action="moveItem" data-step="1" ${index < count - 1 ? '' : 'disabled'}>Sposta giù</button></div>
     <label class="field">Recupero, secondi<input id="item-rest" data-field="rest" inputmode="numeric" value="${item.rest_sec}"></label>
-    <label class="field">Note tecniche<input id="item-notes" data-field="itemNotes" maxlength="300" value="${esc(item.notes)}"></label>
     <p style="margin-top:14px;text-align:right"><button class="link" data-action="deleteItem">Togli dal giorno</button></p></div>`;
 }
 
@@ -78,6 +79,7 @@ function addExerciseScreen() {
   const exercise = exerciseById(state.view.pickedId), cardio = exercise?.muscle_group === 'Cardio';
   return `<div class="pad"><button class="back" data-action="stopPicking">‹ ${exercise ? 'Scegli un altro' : esc(openDay().name)}</button>
     <h1>${exercise ? esc(exercise.name) : 'Aggiungi esercizio'}</h1>
+    ${exercise?.notes ? `<p class="dim" style="margin-top:6px">${esc(exercise.notes)}</p>` : ''}
     ${exercise ? `<form class="card padded" style="margin-top:16px" data-form="addItem">
       <div class="grid2">
         <label class="field">Serie<input id="new-count" inputmode="numeric" value="${cardio ? 1 : 4}"></label>

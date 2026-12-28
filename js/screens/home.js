@@ -36,7 +36,7 @@ export function homeScreen() {
     <div class="pad">${notice}
       <ul class="rows">${day.exercises.map(item => {
         const exercise = exerciseById(item.exercise_id);
-        return `<li>${exerciseIcon(exercise)}<span><b>${esc(exercise?.name)}</b>${groupTag(exercise)}<span class="dim small">${describeSets(item.sets)}</span>${item.notes ? `<span class="dim small note">${esc(item.notes)}</span>` : ''}</span>
+        return `<li>${exerciseIcon(exercise)}<span><b>${esc(exercise?.name)}</b>${groupTag(exercise)}<span class="dim small">${describeSets(item.sets)}</span>${exercise?.notes ? `<span class="dim small note">${esc(exercise.notes)}</span>` : ''}</span>
           <span class="num">${describeWeight(item.sets)}</span></li>`;
       }).join('') || '<li>Nessun esercizio in questo giorno.</li>'}</ul>
     </div></div>`;

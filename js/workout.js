@@ -21,9 +21,9 @@ export function startWorkout(day, userId) {
     startedAt: Date.now(), endedAt: null, index: 0, setIndex: 0, rest: null, hold: null, choices: {},
     // a copy of the day: editing the program meanwhile does not touch the workout
     exercises: day.exercises.map(item => {
-      const { name, muscle_group, equipment } = exerciseById(item.exercise_id);
+      const { name, muscle_group, equipment, notes } = exerciseById(item.exercise_id);
       return {
-        itemId: item.id, exerciseId: item.exercise_id, name, muscle_group, equipment, rest: item.rest_sec, notes: item.notes,
+        itemId: item.id, exerciseId: item.exercise_id, name, muscle_group, equipment, rest: item.rest_sec, notes,
         sets: item.sets.map(s => ({
           reps: s.duration_sec ? null : s.reps_max ?? s.reps_min, duration: s.duration_sec, weight: s.weight_kg,
           target: s.duration_sec ? null : s.reps_max ? `${s.reps_min}–${s.reps_max}` : null,

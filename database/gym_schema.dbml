@@ -69,7 +69,7 @@ Table exercise {
   name          text         [not null, note: 'User content, e.g. Lat machine presa larga']
   muscle_group  muscle_group
   equipment     equipment
-  notes         text         [note: 'General execution notes']
+  notes         text         [note: 'Technique notes, shared by all the programs, e.g. bench at 45°']
   archived_at   timestamptz  [note: 'NULL = active. When set: hidden from lists and from new programs, but kept in existing programs and history']
   created_at    timestamptz  [not null, default: `now()`]
 
@@ -113,7 +113,7 @@ Table program_exercise {
   exercise_id     uuid     [not null]
   sort_order      smallint [not null, default: 1, note: 'Execution order within the day']
   rest_sec        integer  [not null, default: 90]
-  notes           text     [note: 'Technique notes, e.g. 1 s pause at the bottom']
+  notes           text     [note: 'No longer used: see exercise.notes']
 
   Note: 'A catalog exercise configured inside a program day.'
 }

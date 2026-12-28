@@ -278,11 +278,6 @@ const fields = {
     db.updateRow('program_exercise', item.id, { rest_sec: value });
     refreshItem(item);
   },
-  itemNotes(input) {
-    const item = openItem();
-    item.notes = input.value.trim() || null;
-    db.updateRow('program_exercise', item.id, { notes: item.notes });
-  },
   set(input) {
     const item = openItem(), { column } = input.dataset, set = item.sets[input.dataset.set];
     const empty = input.value.trim() === '', optional = column === 'reps_max' || column === 'weight_kg', minutes = 'minutes' in input.dataset;
@@ -339,8 +334,8 @@ const forms = {
     const name = $('#new-name').value.trim();
     if (!name) return toast('Scrivi il nome dell\'esercizio');
     if (nameTaken(name)) return toast('Esiste già un esercizio con questo nome');
-    const row = { id: newId(), name, muscle_group: $('#new-group').value, equipment: $('#new-equipment').value };
-    state.exercises.push({ ...row, notes: null, archived_at: null });
+    const row = { id: newId(), name, muscle_group: $('#new-group').value, equipment: $('#new-equipment').value, notes: $('#new-notes').value.trim() || null };
+    state.exercises.push({ ...row, archived_at: null });
     db.insertRow('exercise', row);
     toast(`${name} aggiunto al catalogo`);
     render();
@@ -362,7 +357,7 @@ const forms = {
 
     const day = openDay();
     const item = {
-      id: newId(), exercise_id: view().pickedId, sort_order: (day.exercises.at(-1)?.sort_order ?? 0) + 1, rest_sec: rest, notes: null,
+      id: newId(), exercise_id: view().pickedId, sort_order: (day.exercises.at(-1)?.sort_order ?? 0) + 1, rest_sec: rest,
       sets: Array.from({ length: count }, () => ({ reps_min: timed ? null : amount, reps_max: max, duration_sec: timed ? amount : null, weight_kg: weight })),
     };
     day.exercises.push(item);

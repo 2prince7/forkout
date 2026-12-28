@@ -22,6 +22,7 @@ export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Imp
       <label class="field">Gruppo<select id="new-group">${options(MUSCLE_GROUPS)}</select></label>
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
     </div>
+    <label class="field">Note tecniche<input id="new-notes" maxlength="300" autocomplete="off" placeholder="es. panca a 45°"></label>
     <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
   </form></div>`)}</div>`;
 
@@ -34,7 +35,7 @@ export function exerciseList() {
       || a.name.localeCompare(b.name, 'it'));
   return found.map(e => {
     const details = [e.muscle_group, e.equipment, e.archived_at && 'Archiviato'].filter(Boolean).map(esc).join(' · ');
-    const label = `${exerciseIcon(e)}<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span></span>`;
+    const label = `${exerciseIcon(e)}<span class="${e.archived_at ? 'dim' : ''}"><b>${esc(e.name)}</b><span class="dim small">${details}</span>${e.notes ? `<span class="dim small note">${esc(e.notes)}</span>` : ''}</span>`;
     if (picking && openDay().exercises.some(item => item.exercise_id === e.id)) return `<li>${label}<span class="dim small">Già nel giorno</span></li>`;
     if (picking) return `<li>${label}<button class="ghost" data-action="pick" data-id="${e.id}">Scegli</button></li>`;
     const open = state.view.exerciseId === e.id;
@@ -48,7 +49,7 @@ const editor = e => `<div>
     <label class="field">Gruppo<select id="edit-group" data-field="exercise" data-column="muscle_group">${options(MUSCLE_GROUPS, e.muscle_group)}</select></label>
     <label class="field">Attrezzo<select id="edit-equipment" data-field="exercise" data-column="equipment">${options(EQUIPMENT, e.equipment)}</select></label>
   </div>
-  <label class="field">Note<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
+  <label class="field">Note tecniche<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
   <div class="actions" style="flex-wrap:nowrap;justify-content:space-between">
     <p class="dim small">${e.archived_at ? 'Non compare quando componi una scheda.' : 'Se lo archivi resta nelle schede e nello storico, ma non lo trovi più tra quelli da aggiungere.'}</p>
     <button class="link" data-action="toggleArchive" data-id="${e.id}">${e.archived_at ? 'Riattiva' : 'Archivia'}</button>
