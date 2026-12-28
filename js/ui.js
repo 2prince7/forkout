@@ -55,6 +55,18 @@ export function daysAgo(time) {
   return days <= 0 ? 'oggi' : days === 1 ? 'ieri' : days < 7 ? `${days} giorni fa` : `il ${new Date(time).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`;
 }
 
+// Reads a web address, with or without "https://" in front. Not valid → undefined.
+export function readLink(text) {
+  const clean = text.trim();
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(clean) ? clean : 'https://' + clean);
+    return url.protocol === 'https:' && url.hostname.includes('.') ? url.href : undefined;
+  } catch { return undefined; }
+}
+
+// Opens the demonstration of an exercise. Nothing when the link is missing.
+export const videoLink = url => url ? `<a class="video" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>Video</a>` : '';
+
 export const backTo = (screen, label) => `<button class="back" data-action="go" data-id="${screen}">‹ ${label}</button>`;
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

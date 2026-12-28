@@ -1,6 +1,6 @@
 // Programs: list of days, day editor, adding an exercise.
 import { state, openProgram, openDay, exerciseById } from '../state.js';
-import { esc, formatKg, formatDuration, toMinutes, describeSets, describeWeight, plural, backTo } from '../ui.js';
+import { esc, formatKg, formatDuration, toMinutes, describeSets, describeWeight, plural, backTo, videoLink } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 import { exercisePicker } from './exercises.js';
 
@@ -56,12 +56,12 @@ function itemCard(item, index, count) {
 }
 
 function itemEditor(item, index, count) {
-  const { notes } = exerciseById(item.exercise_id) ?? {};
+  const { notes, video_url } = exerciseById(item.exercise_id) ?? {};
   const timed = item.sets.some(s => s.duration_sec), minutes = item.sets.some(s => s.duration_sec > 60), unit = minutes ? 'Minuti' : 'Secondi';
   const input = (i, field, value, label, mode) =>
     `<input id="${field}-${i}" data-field="set" data-set="${i}" data-column="${field}" ${minutes && field === 'duration_sec' ? 'data-minutes' : ''} inputmode="${mode}" autocomplete="off" aria-label="${label}, serie ${i + 1}" placeholder="–" value="${value ?? ''}">`;
   return `<div class="editor">
-    ${notes ? `<p class="small">${esc(notes)}</p>` : ''}
+    ${notes || video_url ? `<div class="technique"><p class="small">${esc(notes)}</p>${videoLink(video_url)}</div>` : ''}
     <div class="set-row ${timed ? 'timed' : ''} dim small" aria-hidden="true"><span></span>${timed ? `<span>${unit}</span>` : '<span>Rip.</span><span>Fino a</span>'}<span>Peso, kg</span><span></span></div>
     ${item.sets.map((s, i) => `<div class="set-row ${timed ? 'timed' : ''}"><span class="num">${i + 1}</span>
       ${timed ? input(i, 'duration_sec', minutes ? toMinutes(s.duration_sec) : s.duration_sec, unit, minutes ? 'decimal' : 'numeric')

@@ -1,7 +1,7 @@
 // Entry point: draws the current screen and reacts to taps and edits.
 // Every button has data-action="name": the name matches a function in "actions".
 import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById } from './state.js';
-import { $, readNumber, readMinutes, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo } from './ui.js';
+import { $, readNumber, readMinutes, readLink, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo } from './ui.js';
 import * as db from './db.js';
 import { loginScreen, login } from './screens/login.js';
 import { homeScreen } from './screens/home.js';
@@ -293,10 +293,16 @@ const fields = {
   },
   group(input) { view().group = input.value; $('#exercise-list').innerHTML = exerciseList(); },
   exercise(input) {
-    const exercise = exerciseById(view().exerciseId), { column } = input.dataset, value = input.value.trim();
+    const exercise = exerciseById(view().exerciseId), { column } = input.dataset;
+    let value = input.value.trim();
     if (column === 'name') {
       if (!value) return reject(input, exercise.name, 'Il nome non può essere vuoto');
       if (nameTaken(value, exercise)) return reject(input, exercise.name, 'Esiste già un esercizio con questo nome');
+    }
+    if (column === 'video_url' && value) {
+      value = readLink(value);
+      if (!value) return reject(input, exercise.video_url ?? '', 'Il link non è valido');
+      input.value = value;
     }
     exercise[column] = value || null;
     db.updateRow('exercise', exercise.id, { [column]: value || null });
@@ -334,7 +340,9 @@ const forms = {
     const name = $('#new-name').value.trim();
     if (!name) return toast('Scrivi il nome dell\'esercizio');
     if (nameTaken(name)) return toast('Esiste già un esercizio con questo nome');
-    const row = { id: newId(), name, muscle_group: $('#new-group').value, equipment: $('#new-equipment').value, notes: $('#new-notes').value.trim() || null };
+    const videoText = $('#new-video').value.trim(), video_url = videoText ? readLink(videoText) : null;
+    if (video_url === undefined) return toast('Il link del video non è valido');
+    const row = { id: newId(), name, muscle_group: $('#new-group').value, equipment: $('#new-equipment').value, notes: $('#new-notes').value.trim() || null, video_url };
     state.exercises.push({ ...row, archived_at: null });
     db.insertRow('exercise', row);
     toast(`${name} aggiunto al catalogo`);

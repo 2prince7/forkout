@@ -2,7 +2,7 @@
 import { workout, currentExercise, currentSet, weightChanges } from '../workout.js';
 import { loadDrawing } from '../load-drawing.js';
 import { exerciseIcon } from '../exercise-icon.js';
-import { $, esc, formatKg, formatTime, formatDuration, toMinutes, plural } from '../ui.js';
+import { $, esc, formatKg, formatTime, formatDuration, toMinutes, plural, videoLink } from '../ui.js';
 
 const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
 const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? formatDuration(s.duration) : s.reps}`;
@@ -15,7 +15,7 @@ export function workoutScreen() {
     ${w.rest?.small ? '<button class="rest-strip" data-action="growRest"><span>Recupero</span><span class="num" id="rest-small"></span></button>' : ''}
     <div class="progress" aria-hidden="true">${w.exercises.map(e => `<i><b style="width:${e.sets.filter(s => s.done).length / e.sets.length * 100}%"></b></i>`).join('')}</div>
     <div class="exercise-title">${exerciseIcon(exercise)}<div><p class="dim small">${esc(exercise.muscle_group ?? 'Esercizio')}, ${w.index + 1} di ${w.exercises.length}</p><h2>${esc(exercise.name)}</h2>
-      ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div></div>
+      ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div>${videoLink(exercise.video_url)}</div>
     <div id="load">${loadHtml()}</div>
     <div class="set-list">${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
       <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per riaprirla' : 'da fare'}">

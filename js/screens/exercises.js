@@ -16,13 +16,14 @@ export const exercisePicker = () => filters();
 
 export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Esercizi</h1>
   ${filters(`<div class="new-exercise"><h2 class="section">Nuovo esercizio</h2>
-  <form class="card padded" data-form="newExercise">
+  <form class="card padded" data-form="newExercise" novalidate>
     <label class="field" style="margin-top:0">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
     <div class="grid2">
       <label class="field">Gruppo<select id="new-group">${options(MUSCLE_GROUPS)}</select></label>
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
     </div>
     <label class="field">Note tecniche<input id="new-notes" maxlength="300" autocomplete="off" placeholder="es. panca a 45°"></label>
+    <label class="field">Video<input id="new-video" type="url" maxlength="500" autocomplete="off" placeholder="Incolla il link"></label>
     <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
   </form></div>`)}</div>`;
 
@@ -50,6 +51,7 @@ const editor = e => `<div>
     <label class="field">Attrezzo<select id="edit-equipment" data-field="exercise" data-column="equipment">${options(EQUIPMENT, e.equipment)}</select></label>
   </div>
   <label class="field">Note tecniche<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
+  <label class="field">Video<input id="edit-video" type="url" data-field="exercise" data-column="video_url" maxlength="500" autocomplete="off" placeholder="Incolla il link" value="${esc(e.video_url)}"></label>
   <div class="actions" style="flex-wrap:nowrap;justify-content:space-between">
     <p class="dim small">${e.archived_at ? 'Non compare quando componi una scheda.' : 'Se lo archivi resta nelle schede e nello storico, ma non lo trovi più tra quelli da aggiungere.'}</p>
     <button class="link" data-action="toggleArchive" data-id="${e.id}">${e.archived_at ? 'Riattiva' : 'Archivia'}</button>

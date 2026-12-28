@@ -47,6 +47,7 @@ create table public.exercise (
   muscle_group  public.muscle_group,
   equipment     public.equipment,
   notes         text,                                       -- technique notes, shared by all the programs
+  video_url     text check (video_url ~ '^https://'),       -- demonstration, on any site
   archived_at   timestamptz,                                -- NULL = active; set = hidden from lists and new programs
   created_at    timestamptz not null default now(),
   unique (user_id, name)

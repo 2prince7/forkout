@@ -70,6 +70,7 @@ Table exercise {
   muscle_group  muscle_group
   equipment     equipment
   notes         text         [note: 'Technique notes, shared by all the programs, e.g. bench at 45°']
+  video_url     text         [note: 'Demonstration, https link on any site']
   archived_at   timestamptz  [note: 'NULL = active. When set: hidden from lists and from new programs, but kept in existing programs and history']
   created_at    timestamptz  [not null, default: `now()`]
 
