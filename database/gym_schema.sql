@@ -84,8 +84,7 @@ create table public.program_exercise (
   program_day_id  uuid not null references public.program_day (id) on delete cascade,
   exercise_id     uuid not null references public.exercise (id) on delete restrict,
   sort_order      smallint not null default 1,             -- execution order within the day
-  rest_sec        integer not null default 90 check (rest_sec >= 0),
-  notes           text                                     -- no longer used: see exercise.notes
+  rest_sec        integer not null default 90 check (rest_sec >= 0)
 );
 create index on public.program_exercise (program_day_id, sort_order);
 create index on public.program_exercise (exercise_id);

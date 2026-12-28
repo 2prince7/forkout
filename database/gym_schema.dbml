@@ -114,7 +114,6 @@ Table program_exercise {
   exercise_id     uuid     [not null]
   sort_order      smallint [not null, default: 1, note: 'Execution order within the day']
   rest_sec        integer  [not null, default: 90]
-  notes           text     [note: 'No longer used: see exercise.notes']
 
   Note: 'A catalog exercise configured inside a program day.'
 }
