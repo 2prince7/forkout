@@ -1,4 +1,5 @@
 // Workout in progress, rest panel and end-of-workout summary.
+import { dayTitle } from '../state.js';
 import { workout, currentExercise, currentSet, weightChanges } from '../workout.js';
 import { loadDrawing } from '../load-drawing.js';
 import { exerciseIcon } from '../exercise-icon.js';
@@ -56,7 +57,7 @@ export function finishScreen() {
   const w = workout(), sets = w.exercises.flatMap(e => e.sets), done = sets.filter(s => s.done), missing = sets.length - done.length;
   const volume = Math.round(done.reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0)), changes = weightChanges();
   return `<div class="finish">
-    <div class="hero"><p>${esc(w.dayName)}</p><h1>${missing ? 'Finisci qui?' : 'Allenamento completo'}</h1>
+    <div class="hero"><p>${esc(dayTitle({ id: w.dayId, name: w.dayName }))}</p><h1>${missing ? 'Finisci qui?' : 'Allenamento completo'}</h1>
       <div class="figures"><p><span class="num">${Math.max(1, Math.round((w.endedAt - w.startedAt) / 60000))}</span>minuti</p><p><span class="num">${done.length}</span>serie fatte</p><p><span class="num">${volume.toLocaleString('it-IT')}</span>kg sollevati</p></div></div>
     <div class="pad">
       ${missing ? `<p style="margin-bottom:18px">${plural(missing, 'serie non fatta', 'serie non fatte')}: non ${missing === 1 ? 'verrà registrata' : 'verranno registrate'}.</p>` : ''}

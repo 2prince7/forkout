@@ -73,7 +73,7 @@ create table public.program_day (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
   program_id  uuid not null references public.program (id) on delete cascade,
-  name        text not null check (btrim(name) <> ''),     -- e.g. "A – Back/Biceps"
+  name        text not null check (btrim(name) <> ''),     -- e.g. "Back/Biceps"; the app adds the letter, from the order
   sort_order  smallint not null default 1                  -- rotation sequence
 );
 create index on public.program_day (program_id, sort_order);

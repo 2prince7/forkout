@@ -35,7 +35,7 @@ export async function loadAll() {
         exercises:program_exercise(id, exercise_id, sort_order, rest_sec,
           sets:program_set(set_number, reps_min, reps_max, duration_sec, weight_kg)))`).order('created_at')),
     run(client.rpc('next_program_day', {}, { get: true }).maybeSingle()),
-    run(client.from('workout_session').select('started_at, day:program_day(name)').not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(1).maybeSingle()),
+    run(client.from('workout_session').select('started_at, day:program_day(id, name)').not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(1).maybeSingle()),
   ]);
   for (const program of programs) {
     program.days.sort(byOrder);
@@ -44,12 +44,12 @@ export async function loadAll() {
       for (const item of day.exercises) item.sets.sort((a, b) => a.set_number - b.set_number);
     }
   }
-  return { exercises, programs, nextDayId: next?.id ?? null, lastWorkout: last && { name: last.day?.name, startedAt: Date.parse(last.started_at) } };
+  return { exercises, programs, nextDayId: next?.id ?? null, lastWorkout: last && { dayId: last.day?.id, name: last.day?.name, startedAt: Date.parse(last.started_at) } };
 }
 
 // Finished workouts, the latest first: session → exercises in the order they were done → sets
 export async function loadHistory() {
-  const sessions = await run(client.from('workout_session').select(`id, started_at, ended_at, day:program_day(name),
+  const sessions = await run(client.from('workout_session').select(`id, started_at, ended_at, day:program_day(id, name),
     sets:workout_set(exercise_id, set_number, reps, duration_sec, weight_kg, performed_at)`)
     .not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(300));
   return sessions.map(({ id, started_at, ended_at, day, sets }) => {
@@ -59,7 +59,7 @@ export async function loadHistory() {
       exercises.get(set.exercise_id).sets.push(set);
     }
     for (const exercise of exercises.values()) exercise.sets.sort((a, b) => a.set_number - b.set_number);
-    return { id, name: day?.name, startedAt, minutes: Math.max(1, Math.round((Date.parse(ended_at) - startedAt) / 60000)), exercises: [...exercises.values()] };
+    return { id, dayId: day?.id, name: day?.name, startedAt, minutes: Math.max(1, Math.round((Date.parse(ended_at) - startedAt) / 60000)), exercises: [...exercises.values()] };
   });
 }
 

@@ -124,13 +124,15 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .icon { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--group) 34%, var(--card)); color: color-mix(in srgb, var(--group) 62%, var(--ink)); }
 .icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .icon.accent { --group: var(--accent); color: var(--accent-text); }
+.day-name-row { display: flex; align-items: flex-end; gap: 12px; margin: 6px 0 16px; }
+.day-name-row .field { flex: 1; margin: 0; }
 .icon.letter { --group: var(--accent); color: var(--accent-text); font-weight: 750; font-size: 19px; }
 .tag { display: inline-block; font-size: 13px; line-height: 1; padding: 4px 8px; margin: 3px 5px 3px 0; border-radius: 8px; background: color-mix(in srgb, var(--group) 22%, var(--card)); color: color-mix(in srgb, var(--group) 45%, var(--ink)); }
 
 /* ---------- Forms ---------- */
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
 .field input, .field select { margin-top: 5px; color: var(--ink); }
-#screen > .pad > .field > input, .filters > .field > input, .filters > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
+#screen > .pad > .field > input, .day-name-row input, .filters > .field > input, .filters > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
 .set-row { display: grid; grid-template-columns: 16px 1fr 1fr 1fr 40px; gap: 8px; align-items: center; margin-top: 8px; }
 .set-row.timed { grid-template-columns: 16px 1fr 1fr 40px; }

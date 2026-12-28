@@ -1,5 +1,5 @@
 // Past workouts and how the weight of one exercise changed over time.
-import { state, exerciseById } from '../state.js';
+import { state, exerciseById, dayLetter } from '../state.js';
 import { $, esc, formatKg, formatDuration, plural, backTo } from '../ui.js';
 
 const FIRST_ROWS = 15;
@@ -22,7 +22,7 @@ export function historyScreen() {
     <h2 class="section">Allenamenti</h2>
     <ul class="rows">${shown.map(s => `
       <li class="fold"><button data-action="openSession" data-id="${s.id}" aria-expanded="${s.id === sessionId}">
-        <span class="icon letter" aria-hidden="true">${esc((s.name ?? 'Allenamento').trim()[0])}</span><span><b>${esc(s.name ?? 'Allenamento')}</b><span class="dim small">${date(s.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })}</span></span><span class="num">${s.minutes} min</span></button>
+        <span class="icon letter" aria-hidden="true">${dayLetter(s.dayId) || '–'}</span><span><b>${esc(s.name ?? 'Allenamento')}</b><span class="dim small">${date(s.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })}</span></span><span class="num">${s.minutes} min</span></button>
         ${s.id === sessionId ? `<div>${s.exercises.map(e => `<p class="done-exercise">${esc(exerciseById(e.id)?.name)}<span class="dim small">${describeDone(e.sets)}</span></p>`).join('')}</div>` : ''}</li>`).join('')}</ul>
     ${shown.length < history.length ? '<p class="apart"><button class="ghost" data-action="showAllSessions">Mostra tutti</button></p>' : ''}</div></div>`);
 }

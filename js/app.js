@@ -1,6 +1,6 @@
 // Entry point: draws the current screen and reacts to taps and edits.
 // Every button has data-action="name": the name matches a function in "actions".
-import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById } from './state.js';
+import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById, dayTitle } from './state.js';
 import { $, readNumber, readMinutes, readLink, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo } from './ui.js';
 import * as db from './db.js';
 import { loginScreen, login } from './screens/login.js';
@@ -115,7 +115,7 @@ const actions = {
   // Days
   addDay() {
     const { id: program_id, days } = openProgram();
-    const day = { id: newId(), name: `${String.fromCharCode(65 + days.length % 26)} – Nuovo giorno`, sort_order: (days.at(-1)?.sort_order ?? 0) + 1, exercises: [] };
+    const day = { id: newId(), name: 'Nuovo giorno', sort_order: (days.at(-1)?.sort_order ?? 0) + 1, exercises: [] };
     days.push(day);
     db.insertRow('program_day', { id: day.id, program_id, name: day.name, sort_order: day.sort_order });
     Object.assign(view(), { dayId: day.id, itemId: null });
@@ -129,7 +129,7 @@ const actions = {
   },
   deleteDay() {
     const day = openDay();
-    removeWithUndo(`${day.name} eliminato`, openProgram().days, day, 'program_day');
+    removeWithUndo(`${dayTitle(day)} eliminato`, openProgram().days, day, 'program_day');
     Object.assign(view(), { dayId: null, itemId: null });
   },
 

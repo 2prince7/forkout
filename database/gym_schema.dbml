@@ -101,7 +101,7 @@ Table program_day {
   id          uuid     [pk, default: `gen_random_uuid()`]
   user_id     uuid     [not null, note: 'FK auth.users.id']
   program_id  uuid     [not null]
-  name        text     [not null, note: 'e.g. A – Back/Biceps']
+  name        text     [not null, note: 'e.g. Back/Biceps. The app adds the letter, from the order']
   sort_order  smallint [not null, default: 1, note: 'Rotation sequence: after the last day, back to the first']
 
   Note: 'Days of a program. The suggested day is the one after the last session.'
