@@ -3,12 +3,13 @@ import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
 import { esc, backTo } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 
-const options = (list, selected) => list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
+// A missing value shows as such, instead of looking like the first of the list
+const options = (list, selected) => (selected === null ? '<option value="" selected>Nessuno</option>' : '') + list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
 
 // "extra" goes below the list, or below the filters when the window is wide
 const filters = (extra = '') => `<div class="catalog"><div class="filters">
   <label class="field">Cerca<input id="search" type="search" autocomplete="off" placeholder="es. panca" value="${esc(state.view.search)}"></label>
-  <label class="field">Gruppo muscolare<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label></div>
+  <label class="field">Gruppo<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label></div>
   <ul class="rows" id="exercise-list" style="margin:10px 0 24px">${exerciseList()}</ul>${extra}</div>`;
 
 export const exercisePicker = () => filters();

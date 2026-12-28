@@ -1,6 +1,6 @@
 // Programs: list of days, day editor, adding an exercise.
 import { state, openProgram, openDay, exerciseById } from '../state.js';
-import { esc, formatKg, describeSets, describeWeight, plural, backTo } from '../ui.js';
+import { esc, formatKg, formatDuration, toMinutes, describeSets, describeWeight, plural, backTo } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 import { exercisePicker } from './exercises.js';
 
@@ -44,7 +44,7 @@ function dayScreen() {
     <p class="apart"><button class="link" data-action="deleteDay">Elimina questo giorno</button></p></div>`;
 }
 
-export const itemSummary = item => `${describeSets(item.sets)}, recupero ${item.rest_sec} s`;
+export const itemSummary = item => `${describeSets(item.sets)}, recupero ${formatDuration(item.rest_sec)}`;
 
 function itemCard(item, index, count) {
   const open = state.view.itemId === item.id;
@@ -56,13 +56,13 @@ function itemCard(item, index, count) {
 }
 
 function itemEditor(item, index, count) {
-  const timed = item.sets.some(s => s.duration_sec);
+  const timed = item.sets.some(s => s.duration_sec), minutes = item.sets.some(s => s.duration_sec > 60), unit = minutes ? 'Minuti' : 'Secondi';
   const input = (i, field, value, label, mode) =>
-    `<input id="${field}-${i}" data-field="set" data-set="${i}" data-column="${field}" inputmode="${mode}" autocomplete="off" aria-label="${label}, serie ${i + 1}" placeholder="–" value="${value ?? ''}">`;
+    `<input id="${field}-${i}" data-field="set" data-set="${i}" data-column="${field}" ${minutes && field === 'duration_sec' ? 'data-minutes' : ''} inputmode="${mode}" autocomplete="off" aria-label="${label}, serie ${i + 1}" placeholder="–" value="${value ?? ''}">`;
   return `<div class="editor">
-    <div class="set-row ${timed ? 'timed' : ''} dim small" aria-hidden="true"><span></span>${timed ? '<span>Secondi</span>' : '<span>Rip.</span><span>Fino a</span>'}<span>Peso, kg</span><span></span></div>
+    <div class="set-row ${timed ? 'timed' : ''} dim small" aria-hidden="true"><span></span>${timed ? `<span>${unit}</span>` : '<span>Rip.</span><span>Fino a</span>'}<span>Peso, kg</span><span></span></div>
     ${item.sets.map((s, i) => `<div class="set-row ${timed ? 'timed' : ''}"><span class="num">${i + 1}</span>
-      ${timed ? input(i, 'duration_sec', s.duration_sec, 'Secondi', 'numeric')
+      ${timed ? input(i, 'duration_sec', minutes ? toMinutes(s.duration_sec) : s.duration_sec, unit, minutes ? 'decimal' : 'numeric')
         : input(i, 'reps_min', s.reps_min, 'Ripetizioni', 'numeric') + input(i, 'reps_max', s.reps_max, 'Ripetizioni massime', 'numeric')}
       ${input(i, 'weight_kg', formatKg(s.weight_kg), 'Peso', 'decimal')}
       <button data-action="removeSet" data-set="${i}" aria-label="Togli serie ${i + 1}" ${item.sets.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('')}
@@ -75,14 +75,14 @@ function itemEditor(item, index, count) {
 }
 
 function addExerciseScreen() {
-  const exercise = exerciseById(state.view.pickedId);
+  const exercise = exerciseById(state.view.pickedId), cardio = exercise?.muscle_group === 'Cardio';
   return `<div class="pad"><button class="back" data-action="stopPicking">‹ ${exercise ? 'Scegli un altro' : esc(openDay().name)}</button>
     <h1>${exercise ? esc(exercise.name) : 'Aggiungi esercizio'}</h1>
     ${exercise ? `<form class="card padded" style="margin-top:16px" data-form="addItem">
       <div class="grid2">
-        <label class="field">Serie<input id="new-count" inputmode="numeric" value="4"></label>
-        <label class="field">Tipo<select id="new-type"><option value="reps">Ripetizioni</option><option value="time">A tempo</option></select></label>
-        <label class="field">Ripetizioni o secondi<input id="new-reps" inputmode="numeric" value="10"></label>
+        <label class="field">Serie<input id="new-count" inputmode="numeric" value="${cardio ? 1 : 4}"></label>
+        <label class="field">Tipo<select id="new-type"><option value="reps">Ripetizioni</option><option value="time">Secondi</option><option value="minutes" ${cardio ? 'selected' : ''}>Minuti</option></select></label>
+        <label class="field">Ripetizioni o durata<input id="new-reps" inputmode="decimal" value="${cardio ? 20 : 10}"></label>
         <label class="field">Fino a, facoltativo<input id="new-reps-max" inputmode="numeric" placeholder="es. 12"></label>
         <label class="field">Peso, kg<input id="new-weight" inputmode="decimal" placeholder="${exercise.equipment === 'Corpo libero' ? 'Corpo libero' : 'es. 40'}"></label>
         <label class="field">Recupero, secondi<input id="new-rest" inputmode="numeric" value="90"></label>

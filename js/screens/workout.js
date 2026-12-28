@@ -2,10 +2,10 @@
 import { workout, currentExercise, currentSet, weightChanges } from '../workout.js';
 import { loadDrawing } from '../load-drawing.js';
 import { exerciseIcon } from '../exercise-icon.js';
-import { $, esc, formatKg, formatTime, plural } from '../ui.js';
+import { $, esc, formatKg, formatTime, formatDuration, toMinutes, plural } from '../ui.js';
 
 const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
-const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? s.duration + ' s' : s.reps}`;
+const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? formatDuration(s.duration) : s.reps}`;
 
 export function workoutScreen() {
   const w = workout(), exercise = currentExercise(), finished = w.setIndex < 0;
@@ -31,7 +31,8 @@ export function loadHtml() {
 function openSet(set, index, exercise) {
   // bodyweight exercises hide the weight until it is asked for
   const hideWeight = set.weight == null && (exercise.equipment === 'Corpo libero' || !!set.duration);
-  const timed = !!set.duration, step = exercise.equipment === 'Manubri' ? 1 : 2.5;
+  // the unit follows the planned duration, so it does not change while the value is adjusted
+  const timed = !!set.duration, minutes = set.planned.duration > 60, step = exercise.equipment === 'Manubri' ? 1 : 2.5;
   if (workout().hold) return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}</h3>
     <p class="num" id="hold-time"></p><button class="main" data-action="stopHold">Ferma e registra</button></div>`;
   const stepper = (field, label, value, by, mode) => `<div><label class="dim small" for="${field}">${label}</label><div class="stepper">
@@ -40,9 +41,9 @@ function openSet(set, index, exercise) {
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
   return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
-      ${timed ? stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric') : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
+      ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
-    <button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${set.duration} secondi` : 'Serie fatta'}</button></div>`;
+    <button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button></div>`;
 }
 
 export const workoutFooter = () => {
@@ -63,7 +64,7 @@ export function finishScreen() {
       ${changes.length ? '<p class="dim" style="margin:6px 0 10px">Gli aumenti sono già spuntati. Le modifiche spuntate le ritrovi al prossimo allenamento.</p>' : ''}
       ${changes.map((c, i) => `<label class="change"><input type="checkbox" id="change-${i}" data-field="change" data-key="${esc(c.key)}" ${c.checked ? 'checked' : ''}>
         <span><b>${esc(c.name)}</b><br><span class="dim small">Serie ${c.sets.join(', ')}</span></span>
-        <span class="num">${c.before == null ? 'Vuoto' : formatKg(c.before)} → ${formatKg(c.after)} ${c.unit}</span></label>`).join('')}
+        <span class="num">${c.unit === 's' ? `${formatDuration(c.before)} → ${formatDuration(c.after)}` : `${c.before == null ? 'Vuoto' : formatKg(c.before)} → ${formatKg(c.after)} kg`}</span></label>`).join('')}
       <button class="main" style="margin-top:22px" data-action="saveWorkout" ${done.length ? '' : 'disabled'}>Salva allenamento</button>
       <button class="wide" style="margin-top:6px" data-action="resume">Torna all'allenamento</button>
       <p class="apart"><button class="link" data-action="discardWorkout">Elimina senza salvare</button></p></div></div>`;

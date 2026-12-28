@@ -1,7 +1,7 @@
 // Entry point: draws the current screen and reacts to taps and edits.
 // Every button has data-action="name": the name matches a function in "actions".
 import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById } from './state.js';
-import { $, readNumber, describeWeight, toast, hideToast, runUndo } from './ui.js';
+import { $, readNumber, readMinutes, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo } from './ui.js';
 import * as db from './db.js';
 import { loginScreen, login } from './screens/login.js';
 import { homeScreen } from './screens/home.js';
@@ -249,13 +249,13 @@ const PERFORMED = { reps: { min: 0, max: 999 }, duration: { min: 1, max: 7200 },
 
 const fields = {
   performed(input) {
-    const set = training.currentSet(), { column } = input.dataset;
-    const value = column === 'weight' && !input.value.trim() ? null : readNumber(input.value, PERFORMED[column]);
-    if (value === undefined) return reject(input, String(set[column] ?? '').replace('.', ','), 'Numero non valido');
+    const set = training.currentSet(), { column } = input.dataset, minutes = column === 'duration' && set.planned.duration > 60;
+    const value = column === 'weight' && !input.value.trim() ? null : minutes ? readMinutes(input.value, PERFORMED.duration) : readNumber(input.value, PERFORMED[column]);
+    if (value === undefined) return reject(input, minutes ? toMinutes(set.duration) : String(set[column] ?? '').replace('.', ','), 'Numero non valido');
     set[column] = value;
     training.saveWorkout();
     if (column === 'weight') $('#load').innerHTML = loadHtml();
-    if (column === 'duration') $('[data-action=startHold]').textContent = `Avvia ${value} secondi`;
+    if (column === 'duration') $('[data-action=startHold]').textContent = `Avvia ${formatDuration(value)}`;
   },
   change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
   chartExercise(input) { view().chartId = input.value; render(); },
@@ -285,14 +285,14 @@ const fields = {
   },
   set(input) {
     const item = openItem(), { column } = input.dataset, set = item.sets[input.dataset.set];
-    const empty = input.value.trim() === '', optional = column === 'reps_max' || column === 'weight_kg';
-    let value = empty && optional ? null : readNumber(input.value, LIMITS[column]);
-    const old = String(set[column] ?? '').replace('.', ',');
+    const empty = input.value.trim() === '', optional = column === 'reps_max' || column === 'weight_kg', minutes = 'minutes' in input.dataset;
+    let value = empty && optional ? null : (minutes ? readMinutes : readNumber)(input.value, LIMITS[column]);
+    const show = value => minutes ? toMinutes(value) : String(value ?? '').replace('.', ','), old = show(set[column]);
     if (value === undefined) return reject(input, old, 'Numero non valido');
     if (column === 'reps_max' && value !== null && value < set.reps_min) return reject(input, old, 'Il massimo è più basso delle ripetizioni');
     if (column === 'reps_min' && set.reps_max !== null && value > set.reps_max) return reject(input, old, 'Supera il valore in "Fino a"');
     set[column] = value;
-    input.value = String(value ?? '').replace('.', ',');
+    input.value = show(value);
     db.saveSets(item.id, item.sets);
     refreshItem(item);
   },
@@ -346,16 +346,16 @@ const forms = {
     render();
   },
   addItem() {
-    const timed = $('#new-type').value === 'time';
+    const type = $('#new-type').value, timed = type !== 'reps';
     const count = readNumber($('#new-count').value, { min: 1, max: 20 });
-    const amount = readNumber($('#new-reps').value, timed ? LIMITS.duration_sec : LIMITS.reps_min);
+    const amount = (type === 'minutes' ? readMinutes : readNumber)($('#new-reps').value, timed ? LIMITS.duration_sec : LIMITS.reps_min);
     const maxText = timed ? '' : $('#new-reps-max').value.trim();
     const max = maxText ? readNumber(maxText, LIMITS.reps_max) : null;
     const weightText = $('#new-weight').value.trim();
     const weight = weightText ? readNumber(weightText, LIMITS.weight_kg) : null;
     const rest = readNumber($('#new-rest').value, { max: 3600 });
     if (count === undefined) return toast('Le serie vanno da 1 a 20');
-    if (amount === undefined) return toast(timed ? 'Controlla i secondi' : 'Controlla le ripetizioni');
+    if (amount === undefined) return toast(timed ? 'Controlla la durata' : 'Controlla le ripetizioni');
     if (max === undefined || (max !== null && max < amount)) return toast('Controlla il valore in "Fino a"');
     if (weight === undefined) return toast('Controlla il peso');
     if (rest === undefined) return toast('Controlla il recupero');

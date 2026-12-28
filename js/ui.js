@@ -11,6 +11,16 @@ export const formatKg = value => value == null ? '' : String(value).replace('.',
 // 95 → "1:35"
 export const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
+// Up to a minute in seconds, then in minutes: "45 s", "20 min", "1:30 min"
+export const formatDuration = seconds => seconds <= 60 ? `${seconds} s` : `${seconds % 60 ? formatTime(seconds) : seconds / 60} min`;
+
+// Fields with a long duration are filled in with minutes: 90 → "1,5". Two decimals are enough to get the same seconds back.
+export const toMinutes = seconds => String(Math.round(seconds / 60 * 100) / 100).replace('.', ',');
+export function readMinutes(text, { min, max }) {
+  const minutes = readNumber(text, { integer: false }), seconds = Math.round(minutes * 60);
+  return seconds >= min && seconds <= max ? seconds : undefined;
+}
+
 // Reads a number typed with a comma or a dot. Out of range → undefined.
 export function readNumber(text, { min = 0, max = 9999, integer = true } = {}) {
   const clean = String(text).trim().replace(',', '.');
@@ -19,10 +29,10 @@ export function readNumber(text, { min = 0, max = 9999, integer = true } = {}) {
   return value >= min && value <= max ? value : undefined;
 }
 
-// "4 × 8", "3 × 8–10", "3 × 60 s". Sets that change are grouped: "2 × 7 + 1 × 6"
+// "4 × 8", "3 × 8–10", "3 × 60 s", "1 × 20 min". Sets that change are grouped: "2 × 7 + 1 × 6"
 export function describeSets(sets) {
   if (!sets.length) return 'Nessuna serie';
-  const one = s => s.duration_sec ? `${s.duration_sec} s` : s.reps_max ? `${s.reps_min}–${s.reps_max}` : `${s.reps_min}`;
+  const one = s => s.duration_sec ? formatDuration(s.duration_sec) : s.reps_max ? `${s.reps_min}–${s.reps_max}` : `${s.reps_min}`;
   const groups = [];
   for (const text of sets.map(one)) {
     if (groups.at(-1)?.text === text) groups.at(-1).count++;

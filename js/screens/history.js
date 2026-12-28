@@ -1,6 +1,6 @@
 // Past workouts and how the weight of one exercise changed over time.
 import { state, exerciseById } from '../state.js';
-import { $, esc, formatKg, plural, backTo } from '../ui.js';
+import { $, esc, formatKg, formatDuration, plural, backTo } from '../ui.js';
 
 const FIRST_ROWS = 15;
 // grey shapes in place of the chart and the list, while they load
@@ -29,7 +29,7 @@ export function historyScreen() {
 
 // "3 × 8, 60 kg" when all the sets are the same, otherwise one by one
 function describeDone(sets) {
-  const amount = s => s.duration_sec ? `${s.duration_sec} s` : s.reps, first = sets[0];
+  const amount = s => s.duration_sec ? formatDuration(s.duration_sec) : s.reps, first = sets[0];
   if (sets.every(s => amount(s) === amount(first) && s.weight_kg === first.weight_kg))
     return `${sets.length} × ${amount(first)}${first.weight_kg == null ? '' : `, ${formatKg(first.weight_kg)} kg`}`;
   return sets.map(s => `${s.weight_kg == null ? '' : formatKg(s.weight_kg) + ' kg × '}${amount(s)}`).join(' · ');

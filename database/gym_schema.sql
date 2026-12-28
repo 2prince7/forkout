@@ -24,11 +24,11 @@
 
 create type public.muscle_group as enum (
   'Petto', 'Dorso', 'Spalle', 'Bicipiti', 'Tricipiti',
-  'Quadricipiti', 'Femorali', 'Glutei', 'Polpacci', 'Addome'
+  'Quadricipiti', 'Femorali', 'Glutei', 'Polpacci', 'Addome', 'Cardio'
 );
 
 create type public.equipment as enum (
-  'Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero'
+  'Bilanciere', 'Barra angolata', 'Manubri', 'Cavi', 'Macchina', 'Corpo libero', 'Macchina cardio'
 );
 
 

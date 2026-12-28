@@ -45,6 +45,7 @@ Enum muscle_group {
   Glutei
   Polpacci
   Addome
+  Cardio
 }
 
 Enum equipment {
@@ -54,6 +55,7 @@ Enum equipment {
   Cavi
   Macchina
   "Corpo libero"
+  "Macchina cardio"
 }
 
 
