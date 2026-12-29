@@ -184,7 +184,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .load svg { display: block; height: 104px; max-width: 100%; margin: 0 auto 12px; }
 .set-list { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin: 0 16px 20px; overflow: hidden; }
 .open-set { position: relative; padding: 16px; }
-.open-set.done { padding-bottom: 0; }
+.open-set.done { padding-bottom: 4px; }
 .open-set .link { margin-bottom: 6px; }
 .steppers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin: 12px 0; }
 .stepper { display: grid; grid-template-columns: 44px 1fr 44px; background: var(--soft); border-radius: 16px; overflow: hidden; margin-top: 5px; }
@@ -196,7 +196,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .set-line .num:first-child, .set-line.done { color: var(--dim); }
 .tick { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
 .open-set h3 button { display: block; width: calc(100% + 32px); min-height: 52px; margin: -16px -16px -12px; padding: 0 16px; text-align: left; border-radius: 0; font: inherit; }
-.open-set .tick { position: absolute; top: 12px; right: 16px; }
+.open-set h3 .untick { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 60px; padding: 0; }
 .tick svg { visibility: hidden; width: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .done .tick { background: var(--accent); }
 .done .tick svg { visibility: visible; }
