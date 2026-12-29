@@ -192,6 +192,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .set-line .num { font-size: 17px; }
 .set-line .num:first-child, .set-line.done { color: var(--dim); }
 .tick { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+.open-set h3 button { display: block; width: calc(100% + 32px); min-height: 52px; margin: -16px -16px -12px; padding: 0 16px; text-align: left; border-radius: 0; font: inherit; }
 .open-set .tick { position: absolute; top: 12px; right: 16px; }
 .tick svg { visibility: hidden; width: 14px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .done .tick { background: var(--accent); }
