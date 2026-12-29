@@ -227,14 +227,17 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .figures .num { display: block; font-size: 24px; }
 .change { display: flex; gap: 14px; align-items: center; padding: 13px 16px; margin-bottom: 10px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); cursor: pointer; }
 /* drawn here, like the tick of a done set: the iPhone draws its own empty box badly on a dark background */
-.change input { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; flex: none; border: 2px solid var(--dim); border-radius: 50%; background: none; cursor: pointer; }
-.change input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l4 4 6-8'/%3E%3C/svg%3E") no-repeat center / 14px; }
+.change input, .change-all input { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; flex: none; border: 2px solid var(--dim); border-radius: 50%; background: none; cursor: pointer; }
+.change input:checked, .change-all input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l4 4 6-8'/%3E%3C/svg%3E") no-repeat center / 14px; }
 .change > span:nth-child(2) { flex: 1; }
 .with-info { display: flex; align-items: center; min-height: 44px; margin-bottom: 4px; }
-.info { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.with-info h2 { font-size: 19px; }
+.info { flex: none; display: grid; place-items: center; width: 34px; height: 44px; padding: 0; }
 .info span { width: 22px; height: 22px; border: 2px solid var(--dim); border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 750; line-height: 1; color: var(--dim); }
 .info[aria-expanded=true] span { background: var(--dim); color: var(--bg); }
-.change.all { padding-block: 6px; background: none; box-shadow: none; font-weight: 650; }
+.change-all { display: flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.change-all input { width: 24px; height: 24px; }
+.main small { display: block; font-size: 13px; font-weight: 400; line-height: 1.2; opacity: .85; }
 .change .num { font-size: 17px; flex: none; }
 
 /* ---------- Settings ---------- */

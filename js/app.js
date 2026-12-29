@@ -201,6 +201,7 @@ const actions = {
     rest.length = Math.max(rest.length, (rest.endsAt - Date.now()) / 1000);
   },
   endRest: training.endRest,
+  closeRest: training.closeRest,
   shrinkRest() { state.workout.rest.small = true; },
   growRest() { state.workout.rest.small = false; },
   moveExercise({ step }) { training.goToExercise(+step); },

@@ -23,7 +23,7 @@ export function workoutScreen() {
     <div class="set-list">${restAfter === -1 ? restStrip : ''}${exercise.sets.map((s, i) => (i === w.setIndex ? openSet(s, i, exercise) : `
       <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per correggerla' : 'da fare'}">
         <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`) + (i === restAfter ? restStrip : '')).join('')}</div>
-    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}</div>`;
+    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? `<small>Prossimo esercizio</small>${esc(nextOpen.name)}` : 'Termina allenamento'}</button></div>` : ''}</div>`;
 }
 
 export function loadHtml() {
@@ -66,9 +66,9 @@ export function finishScreen() {
       <div class="figures"><p><span class="num">${Math.max(1, Math.round((w.endedAt - w.startedAt) / 60000))}</span>minuti</p><p><span class="num">${done.length}</span>serie fatte</p><p><span class="num">${volume.toLocaleString('it-IT')}</span>kg sollevati</p></div></div>
     <div class="pad">
       ${missing ? `<p style="margin-bottom:18px">${plural(missing, 'serie non fatta', 'serie non fatte')}: non ${missing === 1 ? 'verrà registrata' : 'verranno registrate'}.</p>` : ''}
-      <div class="with-info"><h2>${changes.length ? 'Aggiorna la scheda' : 'Nessun peso da aggiornare'}</h2>${changes.length ? `<button class="info" data-action="toggleInfo" aria-label="Come funziona" aria-expanded="${state.view.infoOpen}"><span aria-hidden="true">i</span></button>` : ''}</div>
+      <div class="with-info"><h2>${changes.length ? 'Aggiorna la scheda' : 'Nessun peso da aggiornare'}</h2>${changes.length ? `<button class="info" data-action="toggleInfo" aria-label="Come funziona" aria-expanded="${state.view.infoOpen}"><span aria-hidden="true">i</span></button>` : ''}
+        ${changes.length > 1 ? `<label class="change-all">Seleziona tutte<input type="checkbox" id="change-all" data-field="changeAll" ${changes.every(c => c.checked) ? 'checked' : ''}></label>` : ''}</div>
       ${changes.length && state.view.infoOpen ? '<p class="dim" style="margin:0 0 10px">Gli aumenti sono già spuntati. Le modifiche spuntate le ritrovi al prossimo allenamento.</p>' : ''}
-      ${changes.length > 1 ? `<label class="change all"><input type="checkbox" id="change-all" data-field="changeAll" ${changes.every(c => c.checked) ? 'checked' : ''}><span>Seleziona tutte</span></label>` : ''}
       ${changes.map((c, i) => `<label class="change"><input type="checkbox" id="change-${i}" data-field="change" data-key="${esc(c.key)}" ${c.checked ? 'checked' : ''}>
         <span><b>${esc(c.name)}</b><br><span class="dim small">Serie ${c.sets.join(', ')}</span></span>
         <span class="num">${c.unit === 's' ? `${formatDuration(c.before)} → ${formatDuration(c.after)}` : `${c.before == null ? 'Vuoto' : formatKg(c.before)} → ${formatKg(c.after)} kg`}</span></label>`).join('')}
@@ -85,18 +85,21 @@ export function updateClocks(visible) {
   $('#elapsed').textContent = formatTime((now - w.startedAt) / 1000);
   if (w.hold && $('#hold-time')) $('#hold-time').textContent = formatTime(Math.ceil((w.hold.endsAt - now) / 1000));
   if (!rest) return;
-  const left = (rest.endsAt - now) / 1000, over = left <= 0, clock = over ? '+' + formatTime(-left) : formatTime(Math.ceil(left));
+  const left = (rest.endsAt - now) / 1000, over = left <= 0, clock = formatTime(Math.ceil(left));
   panel.classList.toggle('over', over);
   $('#rest-clock').textContent = clock;
-  $('#rest-title').textContent = over ? 'Vai!' : 'Recupero';
+  $('#rest-clock').hidden = over;
+  $('#rest-title').textContent = over ? 'Recupero finito' : 'Recupero';
   $('#rest-skip').textContent = over ? 'Inizia la serie' : 'Salta recupero';
   $('#rest-adjust').hidden = over;
   const level = Math.max(0, Math.min(1, left / rest.length));
   $('#rest-level').style.transform = `scaleY(${level})`;
   if ($('#rest-strip')) {
     $('#rest-strip').classList.toggle('over', over);
-    $('#rest-strip-title').textContent = over ? 'Vai!' : 'Recupero';
-    $('#rest-strip-clock').textContent = clock;
+    // once it is over, a tap closes it instead of opening the full screen
+    $('#rest-strip').dataset.action = over ? 'closeRest' : 'growRest';
+    $('#rest-strip-title').textContent = over ? 'Recupero finito' : 'Recupero';
+    $('#rest-strip-clock').textContent = over ? '✕' : clock;
     $('#rest-strip-level').style.transform = `scaleX(${level})`;
   }
   const exercise = currentExercise(), next = exercise.sets.findIndex(s => !s.done), set = exercise.sets[next];
