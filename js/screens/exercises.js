@@ -43,7 +43,7 @@ export function exerciseList() {
     if (picking && openDay().exercises.some(item => item.exercise_id === e.id)) return `<li>${label}<span class="dim small">Già nel giorno</span></li>`;
     if (picking) return `<li>${label}<button class="ghost" data-action="pick" data-id="${e.id}">Scegli</button></li>`;
     const open = state.view.exerciseId === e.id;
-    return `<li class="fold"><button data-action="openExercise" data-id="${e.id}" aria-expanded="${open}">${label}<span aria-hidden="true">${open ? '⌃' : '›'}</span></button>${open ? editor(e) : ''}</li>`;
+    return `<li class="fold"><button data-action="openExercise" data-id="${e.id}" aria-expanded="${open}">${label}<span class="fold-arrow" aria-hidden="true">›</span></button>${open ? editor(e) : ''}</li>`;
   }).join('') || '<li>Nessun esercizio trovato.</li>';
 }
 
