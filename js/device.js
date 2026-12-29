@@ -21,3 +21,26 @@ const backInPlace = () => { if (!typing()) window.scrollTo(0, 0); };
 const settle = () => { requestAnimationFrame(backInPlace); setTimeout(backInPlace, 350); };
 addEventListener('orientationchange', settle);
 document.addEventListener('focusout', settle);
+
+// The iPhone draws the keyboard over the page, and also moves the page up. The part still visible goes to the styles,
+// so the whole page stays inside it, with the way back at the top.
+const visible = window.visualViewport, page = document.documentElement;
+let lastHeight = 0;
+function followKeyboard() {
+  const height = Math.round(visible.height), hidden = page.clientHeight - height, open = hidden > 100; // less than that is a bar of the browser
+  page.classList.toggle('keyboard', open);
+  page.style.setProperty('--view-top', `${Math.min(hidden, Math.max(0, Math.round(visible.offsetTop)))}px`);
+  page.style.setProperty('--view-height', `${height}px`);
+  if (open && height !== lastHeight) showField();
+  lastHeight = height;
+}
+// The field being written stays between the bar at the top and the keyboard
+function showField() {
+  const screen = document.querySelector('#screen'), field = document.activeElement, bar = screen.querySelector('.top-bar, .top');
+  if (!typing() || !bar || !screen.contains(field)) return;
+  const { top, bottom } = field.getBoundingClientRect(), highest = bar.getBoundingClientRect().bottom + 30, lowest = screen.getBoundingClientRect().bottom - 14;
+  if (bottom > lowest) screen.scrollTop += bottom - lowest;
+  else if (top < highest) screen.scrollTop -= highest - top;
+}
+visible?.addEventListener('resize', followKeyboard);
+visible?.addEventListener('scroll', followKeyboard);

@@ -68,6 +68,13 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 #screen { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .pad { padding: 20px 16px; }
 .pad > h1 { padding: 14px 4px 0; }
+/* The way back stays in sight while the page scrolls */
+.top-bar { position: sticky; top: 0; z-index: 2; margin: -20px -16px 0; padding: 14px 16px 6px; background: var(--bg); }
+.top-bar .back { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-bar + h1 { padding-top: 8px; }
+/* With the keyboard open the page takes only the part left visible: see js/device.js */
+.keyboard #app:has(.top-bar, .top) { top: var(--view-top); height: var(--view-height); }
+.keyboard #workout-footer { display: none; }
 #screen > .pad, .home > .pad, .finish > .pad { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } /* room for the bottom message */
 
 /* ---------- Cards ---------- */
@@ -318,11 +325,13 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
   #sidebar .resume { justify-content: center; margin-top: 18px; background: var(--accent); color: #fff; }
   #sidebar .resume:hover { background: var(--accent); filter: brightness(1.08); }
   /* the menu takes their place */
-  .gear, .pad > .back[data-action=go] { display: none; }
+  .gear, .top-bar:has([data-action=go]) { display: none; }
 
   .pad, .home, .finish { width: 100%; max-width: 1040px; margin-inline: auto; }
   .pad { padding: 28px 32px; }
   .pad > h1 { padding-top: 0; }
+  .top-bar { margin: -28px -32px 0; padding: 24px 32px 8px; }
+  .top-bar:not(:has([data-action=go])) ~ .catalog .filters { top: 84px; }
   .narrow, .finish, .training { max-width: 700px; margin-inline: auto; }
   .hero { margin: 28px 32px 0; padding: 28px; }
 
