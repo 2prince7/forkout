@@ -12,6 +12,7 @@ import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
 import { updateSidebar } from './sidebar.js';
 import { readSelections, drawSelections } from './slide.js';
+import { showChoice } from './dropdown.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
 import { keepScreenOn } from './device.js';
@@ -273,7 +274,7 @@ const fields = {
   chartExercise(input) { view().chartId = input.value; render(); },
   async userName(input) {
     const before = state.userName, name = input.value.trim();
-    const show = value => { state.userName = value; if ($('#user-name')) { $('#user-name').value = value; $('#name-badge').innerHTML = nameBadge(value); } };
+    const show = value => { state.userName = value; if ($('#shown-as')) { $('#shown-as').value = value; $('#name-badge').innerHTML = nameBadge(value); } };
     show(name);
     try { await db.saveUserName(name); } catch (error) {
       console.error(error);
@@ -352,6 +353,7 @@ function refreshVideo(input) {
 }
 
 document.addEventListener('change', event => {
+  showChoice(event.target);
   fields[event.target.dataset.field]?.(event.target);
   refreshVideo(event.target);
 });
@@ -369,20 +371,20 @@ for (const type of ['pointerdown', 'pointermove'])
 // ---------- Forms ----------
 const forms = {
   login,
-  newExercise() {
-    const name = $('#new-name').value.trim();
+  newExercise(form) {
+    const name = $('#new-item').value.trim();
     if (!name) return toast('Scrivi il nome dell\'esercizio');
     if (nameTaken(name)) return toast('Esiste già un esercizio con questo nome');
     const videoText = $('#new-video').value.trim(), video_url = videoText ? readLink(videoText) : null;
     if (video_url === undefined) return toast('Il link del video non è valido');
-    const row = { id: newId(), name, muscle_group: $('#new-group').value, equipment: $('#new-equipment').value, notes: $('#new-notes').value.trim() || null, video_url };
+    const row = { id: newId(), name, muscle_group: form.elements['new-group'].value, equipment: form.elements['new-equipment'].value, notes: $('#new-notes').value.trim() || null, video_url };
     state.exercises.push({ ...row, archived_at: null });
     db.insertRow('exercise', row);
     toast(`${name} aggiunto al catalogo`);
     render();
   },
-  addItem() {
-    const type = $('#new-type').value, timed = type !== 'reps';
+  addItem(form) {
+    const type = form.elements['new-type'].value, timed = type !== 'reps';
     const count = readNumber($('#new-count').value, { min: 1, max: 20 });
     const amount = (type === 'minutes' ? readMinutes : readNumber)($('#new-reps').value, timed ? LIMITS.duration_sec : LIMITS.reps_min);
     const maxText = timed ? '' : $('#new-reps-max').value.trim();
@@ -420,7 +422,7 @@ function afterSet(result) {
   if (result === 'finished') actions.finish();
 }
 setInterval(() => {
-  const result = training.checkTimers(!!document.activeElement?.matches('input, textarea, select'));
+  const result = training.checkTimers(!!document.activeElement?.matches('input, textarea'));
   if (result) { afterSet(result); training.saveWorkout(); render(); }
   else updateClocks(state.signedIn && view().screen === 'workout');
 }, 250);

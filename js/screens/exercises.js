@@ -1,10 +1,8 @@
 // Exercise catalog: search, edit, archive, new exercise.
 import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
-import { esc, backTo, videoLink } from '../ui.js';
+import { esc, backTo, videoLink, NAME } from '../ui.js';
+import { choiceList, namesOf } from '../dropdown.js';
 import { exerciseIcon } from '../exercise-icon.js';
-
-// A missing value shows as such, instead of looking like the first of the list
-const options = (list, selected) => (selected === null ? '<option value="" selected>Nessuno</option>' : '') + list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
 
 // The link to paste, with the button that opens it next to it
 const videoField = (attributes, url) => `<div class="video-field"><label class="field">Video<input ${attributes} type="url" maxlength="500" autocomplete="off" placeholder="Incolla il link" value="${esc(url)}"></label>${videoLink(url)}</div>`;
@@ -12,7 +10,7 @@ const videoField = (attributes, url) => `<div class="video-field"><label class="
 // "extra" goes below the list, or below the filters when the window is wide
 const filters = (extra = '') => `<div class="catalog"><div class="filters">
   <label class="field">Cerca<input id="search" type="search" autocomplete="off" placeholder="es. panca" value="${esc(state.view.search)}"></label>
-  <label class="field">Gruppo<select id="group" data-field="group"><option value="">Tutti</option>${options(MUSCLE_GROUPS, state.view.group)}</select></label></div>
+  ${choiceList('Gruppo', [['', 'Tutti'], ...namesOf(MUSCLE_GROUPS)], state.view.group, 'name="group" data-field="group"')}</div>
   <ul class="rows" id="exercise-list" style="margin:10px 0 24px">${exerciseList()}</ul>${extra}</div>`;
 
 export const exercisePicker = () => filters();
@@ -20,10 +18,10 @@ export const exercisePicker = () => filters();
 export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Impostazioni')}<h1>Esercizi</h1>
   ${filters(`<div class="new-exercise"><h2 class="section">Nuovo esercizio</h2>
   <form class="card padded" data-form="newExercise" novalidate>
-    <label class="field" style="margin-top:0">Nome<input id="new-name" maxlength="80" autocomplete="off"></label>
+    <label class="field" style="margin-top:0">${NAME}<input id="new-item" maxlength="80" autocomplete="off"></label>
     <div class="grid2">
-      <label class="field">Gruppo<select id="new-group">${options(MUSCLE_GROUPS)}</select></label>
-      <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
+      ${choiceList('Gruppo', namesOf(MUSCLE_GROUPS), '', 'name="new-group"')}
+      ${choiceList('Attrezzo', namesOf(EQUIPMENT), '', 'name="new-equipment"')}
     </div>
     <label class="field">Note tecniche<input id="new-notes" maxlength="300" autocomplete="off" placeholder="es. panca a 45°"></label>
     ${videoField('id="new-video"')}
@@ -48,12 +46,12 @@ export function exerciseList() {
 }
 
 const editor = e => `<div>
-  <label class="field" style="margin-top:0">Nome<input id="edit-name" data-field="exercise" data-column="name" maxlength="80" value="${esc(e.name)}"></label>
+  <label class="field" style="margin-top:0">${NAME}<input id="edit-item" data-field="exercise" data-column="name" maxlength="80" autocomplete="off" value="${esc(e.name)}"></label>
   <div class="grid2">
-    <label class="field">Gruppo<select id="edit-group" data-field="exercise" data-column="muscle_group">${options(MUSCLE_GROUPS, e.muscle_group)}</select></label>
-    <label class="field">Attrezzo<select id="edit-equipment" data-field="exercise" data-column="equipment">${options(EQUIPMENT, e.equipment)}</select></label>
+    ${choiceList('Gruppo', namesOf(MUSCLE_GROUPS, e.muscle_group), e.muscle_group ?? '', 'name="edit-group" data-field="exercise" data-column="muscle_group"')}
+    ${choiceList('Attrezzo', namesOf(EQUIPMENT, e.equipment), e.equipment ?? '', 'name="edit-equipment" data-field="exercise" data-column="equipment"')}
   </div>
-  <label class="field">Note tecniche<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
+  <label class="field">Note tecniche<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" autocomplete="off" value="${esc(e.notes)}"></label>
   ${videoField('id="edit-video" data-field="exercise" data-column="video_url"', e.video_url)}
   <div class="actions" style="flex-wrap:nowrap;justify-content:space-between">
     <p class="dim small">${e.archived_at ? 'Non compare quando componi una scheda.' : 'Se lo archivi resta nelle schede e nello storico, ma non lo trovi più tra quelli da aggiungere.'}</p>

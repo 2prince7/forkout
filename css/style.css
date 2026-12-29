@@ -65,15 +65,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 .small { font-size: 14px; }
 [hidden] { display: none !important; }
 
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; min-height: 44px; padding: 0 16px; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
 button:active { opacity: .75; }
 button:disabled { opacity: .4; cursor: default; }
-input, select, textarea { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px solid transparent; border-radius: 13px; background: var(--soft); padding: 0 13px; }
+input, textarea { font-size: 16px; min-height: 48px; width: 100%; border: 1.5px solid transparent; border-radius: 13px; background: var(--soft); padding: 0 13px; }
 /* grows with its text, where the browser can */
 textarea { display: block; resize: none; field-sizing: content; padding-block: 12px; line-height: 1.4; }
-/* without this the iPhone draws lists shorter than the other fields */
-select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-overflow: ellipsis; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%23968c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l4-4 4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; }
 :focus-visible { outline: 2.5px solid var(--accent-text); outline-offset: 2px; }
 
 /* ---------- Page layout ---------- */
@@ -166,12 +164,27 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 
 /* ---------- Forms ---------- */
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
-.field input, .field select, .field textarea { margin-top: 5px; color: var(--ink); }
-#screen > .pad > .field > input, #screen > .pad > .field > textarea, .day-name-row input, .filters > .field > input, .filters > .field > select { background-color: var(--card); box-shadow: var(--shadow); }
+.field input, .field textarea { margin-top: 5px; color: var(--ink); }
+#screen > .pad > .field > input, #screen > .pad > .field > textarea, .day-name-row input, .filters > .field > input, .filters .list > summary { background-color: var(--card); box-shadow: var(--shadow); }
 /* what is typed in looks hollow, what opens a list looks raised */
 .field input, .field textarea, .set-row input { box-shadow: var(--well) !important; }
 :is(.card, .rows) :is(.field, .set-row) > input { background-color: color-mix(in srgb, var(--bg) 50%, var(--card)); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
+/* A choice: the options float over the page, see js/dropdown.js */
+.list { margin-top: 5px; color: var(--ink); font-size: 16px; }
+.list summary { display: flex; align-items: center; min-height: 48px; padding: 0 34px 0 13px; border-radius: 13px; cursor: pointer; list-style: none; font-weight: 600; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%23968c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l4-4 4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; box-shadow: var(--lift); -webkit-tap-highlight-color: transparent; }
+.list summary::-webkit-details-marker { display: none; }
+.list summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid2:has(.list), :not(.grid2) > .field:has(> .list) { position: relative; }
+.options { position: absolute; z-index: 1; left: 0; right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-height: min(380px, 55vh); overflow-y: auto; overscroll-behavior: contain; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 12px 34px rgb(0 0 0 / .4); scroll-margin: 20px; }
+.options label { position: relative; cursor: pointer; }
+.options input { position: absolute; opacity: 0; inset: 0; min-height: 0; height: 100%; margin: 0; cursor: pointer; }
+.options span { display: flex; align-items: center; height: 100%; min-height: 50px; padding: 6px 12px; border: 2px solid transparent; border-radius: 13px; font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.options input:checked + span { background: var(--soft); border-color: var(--accent-text); }
+.options input:focus-visible + span { outline: 2.5px solid var(--accent-text); outline-offset: 2px; }
+:is(.card, .rows):has(.list[open]) { overflow: visible !important; }
+.filters:has(.list[open]) { z-index: 1; }
+#screen > .pad:has(.list[open]) { padding-bottom: 360px; } /* room for a list at the end of the page */
 .set-row { display: grid; grid-template-columns: 16px 1fr 1fr 1fr 40px; gap: 8px; align-items: center; margin-top: 8px; }
 .set-row.timed { grid-template-columns: 16px 1fr 1fr 40px; }
 .set-row button { padding: 0; }
@@ -327,6 +340,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
   .fold > button:hover, .card > button:not(.main):hover, .set-line:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
   .fold > button:focus-visible, .card > button:focus-visible, .set-line:focus-visible { outline-offset: -3px; }
   .main:hover:enabled, .ghost:hover:enabled, .tile:hover, .gear:hover, .day-switch button:hover { filter: brightness(1.08); }
+  .options label:hover span { background: var(--soft); }
   .link:hover { color: var(--ink); }
 }
 
