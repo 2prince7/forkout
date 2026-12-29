@@ -11,7 +11,6 @@ const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}
 
 export function workoutScreen() {
   const w = workout(), exercise = currentExercise(), finished = exercise.sets.every(s => s.done);
-  const nextOpen = nextExercise();
   // the rest sits below the set it follows, or on top while another exercise is on screen
   const restAfter = !w.rest?.small ? null : w.rest.of[0] === w.index ? w.rest.of[1] : -1;
   return `<div class="training">
@@ -23,7 +22,7 @@ export function workoutScreen() {
     <div class="set-list">${restAfter === -1 ? restStrip : ''}${exercise.sets.map((s, i) => (i === w.setIndex ? openSet(s, i, exercise) : `
       <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per correggerla' : 'da fare'}">
         <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`) + (i === restAfter ? restStrip : '')).join('')}</div>
-    ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? `<small>Prossimo esercizio</small>${esc(nextOpen.name)}` : 'Termina allenamento'}</button></div>` : ''}</div>`;
+    ${finished && !nextExercise() ? '<div class="pad"><button class="main" data-action="finish">Termina allenamento</button></div>' : ''}</div>`;
 }
 
 export function loadHtml() {
@@ -54,8 +53,10 @@ function openSet(set, index, exercise) {
 
 export const workoutFooter = () => {
   const { index, exercises } = workout();
+  // from a finished exercise, go to the next one with sets to do, even if it comes before
+  const skipDone = currentExercise().sets.every(s => s.done) && nextExercise();
   return `<button class="ghost" data-action="moveExercise" data-step="-1" ${index ? '' : 'disabled'}>‹ Precedente</button>
-    <button class="ghost" data-action="moveExercise" data-step="1" ${index < exercises.length - 1 ? '' : 'disabled'}>Successivo ›</button>`;
+    <button class="ghost" id="next-exercise" data-action="${skipDone ? 'nextOpen' : 'moveExercise'}" data-step="1" ${skipDone || index < exercises.length - 1 ? '' : 'disabled'}>Successivo ›</button>`;
 };
 
 export function finishScreen() {
@@ -84,6 +85,8 @@ export function updateClocks(visible) {
   if (!w || !visible || !$('#elapsed')) return;
   $('#elapsed').textContent = formatTime((now - w.startedAt) / 1000);
   if (w.hold && $('#hold-time')) $('#hold-time').textContent = formatTime(Math.ceil((w.hold.endsAt - now) / 1000));
+  // "Successivo" lights up when the exercise is finished and so is its rest
+  $('#next-exercise').classList.toggle('lit', $('#next-exercise').dataset.action === 'nextOpen' && (!rest || rest.endsAt <= now));
   if (!rest) return;
   const left = (rest.endsAt - now) / 1000, over = left <= 0, clock = formatTime(Math.ceil(left));
   panel.classList.toggle('over', over);
@@ -99,7 +102,7 @@ export function updateClocks(visible) {
     // once it is over, a tap closes it instead of opening the full screen
     $('#rest-strip').dataset.action = over ? 'closeRest' : 'growRest';
     $('#rest-strip-title').textContent = over ? 'Recupero finito' : 'Recupero';
-    $('#rest-strip-clock').textContent = over ? '✕' : clock;
+    $('#rest-strip-clock').textContent = over ? '' : clock;
     $('#rest-strip-level').style.transform = `scaleX(${level})`;
   }
   const exercise = currentExercise(), next = exercise.sets.findIndex(s => !s.done), set = exercise.sets[next];
