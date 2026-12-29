@@ -21,9 +21,10 @@ export function homeScreen() {
 
   const next = program.days.find(d => d.id === state.nextDayId) ?? program.days[0];
   const day = program.days.find(d => d.id === state.view.todayId) ?? next;
+  // No letter in the title: the selected circle below already shows it
   return `
     <div class="home"><div class="hero">${GEAR}
-      <p>${day === next ? 'Oggi tocca a' : 'Hai scelto'}</p><h1>${esc(dayTitle(day))}</h1>
+      <p>${day === next ? 'Oggi tocca a:' : 'Hai scelto:'}</p><h1>${esc(day.name)}</h1>
       <p class="small">${plural(day.exercises.length, 'esercizio', 'esercizi')}, ${plural(day.exercises.reduce((n, e) => n + e.sets.length, 0), 'serie', 'serie')}</p>
       ${program.days.length > 1 ? daySwitch(program.days, day) : ''}
       <button class="main" data-action="startWorkout" data-id="${day.id}" ${day.exercises.length ? '' : 'disabled'}>Inizia allenamento</button>
