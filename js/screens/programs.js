@@ -1,6 +1,7 @@
 // Programs: list of days, day editor, adding an exercise.
 import { state, openProgram, openDay, exerciseById, dayLetter, dayTitle } from '../state.js';
-import { esc, formatKg, formatDuration, toMinutes, describeSets, describeWeight, plural, backBar, backTo, videoLink } from '../ui.js';
+import { esc, formatKg, formatDuration, toMinutes, describeSets, describeWeight, plural, backBar, backTo, videoLink, NAME } from '../ui.js';
+import { choiceList } from '../dropdown.js';
 import { exerciseIcon } from '../exercise-icon.js';
 import { exercisePicker } from './exercises.js';
 
@@ -19,7 +20,7 @@ function programList() {
     <div class="chips">${state.programs.map(p =>
       `<button data-action="openProgram" data-id="${p.id}" aria-pressed="${p === program}">${esc(p.name)}</button>`).join('')}
       <button data-action="newProgram">+ Nuova</button></div>
-    <label class="field" style="margin-top:18px">Nome della scheda<input id="program-name" data-field="programName" maxlength="60" value="${esc(program.name)}"></label>
+    <label class="field" style="margin-top:18px">${NAME} della scheda<input id="program-label" data-field="programName" autocomplete="off" maxlength="60" value="${esc(program.name)}"></label>
     <label class="field">Note<textarea id="program-notes" data-field="programNotes" rows="2" maxlength="1000" placeholder="es. ottobre-novembre">${esc(program.notes)}</textarea></label>
     <div style="margin:10px 0 18px">${program.is_active
       ? '<p class="dim">È la scheda attiva: i giorni si alternano in questo ordine.</p>'
@@ -35,7 +36,7 @@ function dayScreen() {
   const day = openDay(), program = openProgram(), index = program.days.indexOf(day);
   return `<div class="pad narrow">
     ${backBar('data-action="closeDay"', esc(program.name))}
-    <div class="day-name-row"><span class="icon letter" aria-hidden="true">${dayLetter(day.id)}</span><label class="field">Nome del giorno<input id="day-name" data-field="dayName" maxlength="60" value="${esc(day.name)}"></label></div>
+    <div class="day-name-row"><span class="icon letter" aria-hidden="true">${dayLetter(day.id)}</span><label class="field">${NAME} del giorno<input id="day-label" data-field="dayName" autocomplete="off" maxlength="60" value="${esc(day.name)}"></label></div>
     ${day.exercises.map((item, i) => itemCard(item, i, day.exercises.length)).join('') || '<p class="dim" style="margin-bottom:14px">Ancora nessun esercizio.</p>'}
     <button class="main" data-action="startPicking">+ Aggiungi esercizio</button>
     ${program.days.length > 1 ? `<div class="actions" style="justify-content:center">
@@ -72,7 +73,7 @@ function itemEditor(item, index, count) {
     <div class="actions"><button class="ghost" data-action="addSet">+ Serie</button>
       <button class="ghost" data-action="moveItem" data-step="-1" ${index ? '' : 'disabled'}>Sposta su</button>
       <button class="ghost" data-action="moveItem" data-step="1" ${index < count - 1 ? '' : 'disabled'}>Sposta giù</button></div>
-    <label class="field">Recupero, secondi<input id="item-rest" data-field="rest" inputmode="numeric" value="${item.rest_sec}"></label>
+    <label class="field">Recupero, secondi<input id="item-rest" data-field="rest" inputmode="numeric" autocomplete="off" value="${item.rest_sec}"></label>
     <p style="margin-top:14px;text-align:right"><button class="link" data-action="deleteItem">Togli dal giorno</button></p></div>`;
 }
 
@@ -83,12 +84,12 @@ function addExerciseScreen() {
     ${exercise?.notes ? `<p class="dim" style="margin-top:6px">${esc(exercise.notes)}</p>` : ''}
     ${exercise ? `<form class="card padded" style="margin-top:16px" data-form="addItem">
       <div class="grid2">
-        <label class="field">Serie<input id="new-count" inputmode="numeric" value="${cardio ? 1 : 4}"></label>
-        <label class="field">Tipo<select id="new-type"><option value="reps">Ripetizioni</option><option value="time">Secondi</option><option value="minutes" ${cardio ? 'selected' : ''}>Minuti</option></select></label>
-        <label class="field">Ripetizioni o durata<input id="new-reps" inputmode="decimal" value="${cardio ? 20 : 10}"></label>
-        <label class="field">Fino a, facoltativo<input id="new-reps-max" inputmode="numeric" placeholder="es. 12"></label>
-        <label class="field">Peso, kg<input id="new-weight" inputmode="decimal" placeholder="${exercise.equipment === 'Corpo libero' ? 'Corpo libero' : 'es. 40'}"></label>
-        <label class="field">Recupero, secondi<input id="new-rest" inputmode="numeric" value="90"></label>
+        <label class="field">Serie<input id="new-count" autocomplete="off" inputmode="numeric" value="${cardio ? 1 : 4}"></label>
+        ${choiceList('Tipo', [['reps', 'Ripetizioni'], ['time', 'Secondi'], ['minutes', 'Minuti']], cardio ? 'minutes' : 'reps', 'name="new-type"')}
+        <label class="field">Ripetizioni o durata<input id="new-reps" autocomplete="off" inputmode="decimal" value="${cardio ? 20 : 10}"></label>
+        <label class="field">Fino a, facoltativo<input id="new-reps-max" autocomplete="off" inputmode="numeric" placeholder="es. 12"></label>
+        <label class="field">Peso, kg<input id="new-weight" autocomplete="off" inputmode="decimal" placeholder="${exercise.equipment === 'Corpo libero' ? 'Corpo libero' : 'es. 40'}"></label>
+        <label class="field">Recupero, secondi<input id="new-rest" autocomplete="off" inputmode="numeric" value="90"></label>
       </div>
       <p class="dim small" style="margin:12px 0 18px">Crea serie tutte uguali. Dopo puoi modificarle una per una.</p>
       <button class="main">Aggiungi al giorno</button></form>` : exercisePicker()}</div>`;

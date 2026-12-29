@@ -12,7 +12,7 @@ const tile = (id, title, text) => `<button class="tile" data-action="go" data-id
 
 export const settingsScreen = () => `<div class="pad">${backTo('home', 'Home')}<h1>Impostazioni</h1>
   <label class="profile"><span class="icon letter" id="name-badge" aria-hidden="true">${nameBadge(state.userName)}</span>
-    <input id="user-name" data-field="userName" aria-label="Il tuo nome" placeholder="Scrivi il tuo nome" autocomplete="given-name" enterkeyhint="done" maxlength="40" value="${esc(state.userName)}"></label>
+    <input id="shown-as" data-field="userName" aria-label="Come ti chiami" placeholder="Come ti chiami" autocomplete="off" enterkeyhint="done" maxlength="40" value="${esc(state.userName)}"></label>
   <div class="tiles">
     ${tile('programs', 'Schede', activeProgram() ? `Attiva: <b>${esc(activeProgram().name)}</b>` : 'Nessuna scheda attiva')}
     ${tile('exercises', 'Esercizi', 'Il catalogo da cui componi le schede')}

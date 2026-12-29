@@ -1,6 +1,7 @@
 // Past workouts and how the weight of one exercise changed over time.
 import { state, exerciseById, dayLetter } from '../state.js';
 import { $, esc, formatKg, formatDuration, plural, backTo } from '../ui.js';
+import { choiceList } from '../dropdown.js';
 
 const FIRST_ROWS = 15;
 // grey shapes in place of the chart and the list, while they load
@@ -52,7 +53,7 @@ function weightSection() {
   const { chartId } = state.view, points = weightPoints(chartId), first = points[0], last = points.at(-1);
   const change = Math.round((last.kg - first.kg) * 100) / 100;
   return `<div class="card padded" style="margin-top:16px">
-    <label class="field" style="margin-top:0">Esercizio<select id="chart-exercise" data-field="chartExercise">${ids.map(exerciseById).filter(Boolean).sort(byName).map(e => `<option value="${e.id}" ${e.id === chartId ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>
+    ${choiceList('Esercizio', ids.map(exerciseById).filter(Boolean).sort(byName).map(e => [e.id, e.name]), chartId, 'name="chart-exercise" data-field="chartExercise"')}
     <p class="weight-now" style="margin-top:16px"><span class="num">${formatKg(last.kg)} kg</span> ${points.length > 1 ? `<b>${change ? (change > 0 ? '+' : '−') + formatKg(Math.abs(change)) + ' kg' : 'Stabile'}</b> <span class="dim">dal ${shortDate(first.time)}</span>` : `<span class="dim">${shortDate(first.time)}</span>`}</p>
     ${points.length > 1 ? `<p class="dim small">Peso più alto di ogni allenamento.</p><div id="chart">${weightChart(points)}</div>` : '<p class="dim small">Il grafico appare dal secondo allenamento con questo esercizio.</p>'}</div>`;
 }

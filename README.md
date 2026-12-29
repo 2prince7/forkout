@@ -21,6 +21,7 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/device.js` | Keeps the screen on, blocks the zoom, puts the page back in place after a rotation, keeps it above the keyboard |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
 | `js/sidebar.js` | Menu on the left, only in wide windows |
+| `js/dropdown.js` | The lists that open under a field, in place of the ones of the phone |
 | `js/slide.js` | The selection that slides in the menu, in the days of the Home and in the rows of choices |
 | `js/exercise-icon.js` | Round icon of each exercise |
 | `js/ui.js` | Shared helpers: numbers, text, messages |

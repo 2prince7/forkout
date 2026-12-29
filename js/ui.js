@@ -5,6 +5,10 @@ export const $ = selector => document.querySelector(selector);
 // Every text typed by the user goes through here before reaching the HTML.
 export const esc = text => String(text ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
+// Safari ignores autocomplete="off" and offers "AutoFill Contact" on fields that look like contact data. No id or label may
+// read as a name: this one carries an invisible character (word joiner) that splits the word for Safari only.
+export const NAME = 'No\u2060me';
+
 // 62.5 → "62,5"
 export const formatKg = value => value == null ? '' : String(value).replace('.', ',');
 
