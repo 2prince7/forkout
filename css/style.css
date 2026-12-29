@@ -165,7 +165,8 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .video { flex: none; display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: var(--soft); font-weight: 600; text-decoration: none; color: var(--accent-text); }
 .video-field { display: flex; align-items: flex-end; gap: 10px; }
 .video-field .field { flex: 1; min-width: 0; }
-.video-field .video { min-height: 48px; }
+/* Only the icon, to leave room for the link: the word stays for screen readers */
+.video-field .video { width: 48px; min-height: 48px; padding: 0; justify-content: center; gap: 0; font-size: 0; }
 .video svg { width: 20px; height: 20px; fill: currentColor; }
 .exercise-title h2 { font-size: 23px; overflow-wrap: anywhere; }
 .load { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin: 0 16px 14px; text-align: center; padding: 16px 16px 13px; }
