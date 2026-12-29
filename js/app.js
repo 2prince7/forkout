@@ -177,10 +177,7 @@ const actions = {
   resume() { state.workout.endedAt = null; view().screen = 'workout'; },
   selectSet({ set }) { training.openSet(+set); },
   closeSet: training.closeSet,
-  resetSet() {
-    const { workout } = state, undo = training.resetSet();
-    toast('Serie da rifare', () => { undo(); if (state.workout === workout) training.saveWorkout(); render(); });
-  },
+  resetSet: training.resetSet,
   step({ column, by }) {
     const set = training.currentSet(), { min, max } = PERFORMED[column];
     set[column] = Math.min(max, Math.max(min, Math.round((set[column] + +by) * 100) / 100));
