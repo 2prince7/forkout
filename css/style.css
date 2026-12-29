@@ -220,7 +220,9 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .figures p { background: color-mix(in srgb, var(--card) 60%, transparent); border-radius: 14px; padding: 10px 6px; text-align: center; }
 .figures .num { display: block; font-size: 24px; }
 .change { display: flex; gap: 14px; align-items: center; padding: 13px 16px; margin-bottom: 10px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); cursor: pointer; }
-.change input { width: 25px; height: 25px; min-height: 0; flex: none; accent-color: var(--accent); }
+/* drawn here, like the tick of a done set: the iPhone draws its own empty box badly on a dark background */
+.change input { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; flex: none; border: 2px solid var(--dim); border-radius: 50%; background: none; cursor: pointer; }
+.change input:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l4 4 6-8'/%3E%3C/svg%3E") no-repeat center / 14px; }
 .change > span:nth-child(2) { flex: 1; }
 .change .num { font-size: 17px; flex: none; }
 
