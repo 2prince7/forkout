@@ -166,13 +166,13 @@ textarea { display: block; resize: none; field-sizing: content; padding-block: 1
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
 .field input, .field textarea { margin-top: 5px; color: var(--ink); }
 #screen > .pad > .field > input, #screen > .pad > .field > textarea, .day-name-row input, .filters > .field > input, .filters .list > summary { background-color: var(--card); box-shadow: var(--shadow); }
-/* what is typed in looks hollow, what opens a list looks raised */
-.field input, .field textarea, .set-row input { box-shadow: var(--well) !important; }
-:is(.card, .rows) :is(.field, .set-row) > input { background-color: color-mix(in srgb, var(--bg) 50%, var(--card)); }
+/* what is filled in looks hollow, typed or chosen from a list; the buttons are the raised ones */
+.field input, .field textarea, .set-row input, .list summary { box-shadow: var(--well) !important; }
+:is(.card, .rows) :is(.field > input, .set-row > input, .list summary) { background-color: color-mix(in srgb, var(--bg) 50%, var(--card)); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
 /* A choice: the options float over the page, see js/dropdown.js */
 .list { margin-top: 5px; color: var(--ink); font-size: 16px; }
-.list summary { display: flex; align-items: center; min-height: 48px; padding: 0 34px 0 13px; border-radius: 13px; cursor: pointer; list-style: none; font-weight: 600; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%23968c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l4-4 4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; box-shadow: var(--lift); -webkit-tap-highlight-color: transparent; }
+.list summary { display: flex; align-items: center; min-height: 48px; padding: 0 34px 0 13px; border-radius: 13px; cursor: pointer; list-style: none; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' fill='none' stroke='%23968c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l4-4 4 4M2 11.5l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center / 11px; -webkit-tap-highlight-color: transparent; }
 .list summary::-webkit-details-marker { display: none; }
 .list summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grid2:has(.list), :not(.grid2) > .field:has(> .list) { position: relative; }
