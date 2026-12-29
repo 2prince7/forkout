@@ -27,7 +27,7 @@ export function startWorkout(day, userId) {
         sets: item.sets.map(s => ({
           reps: s.duration_sec ? null : s.reps_max ?? s.reps_min, duration: s.duration_sec, weight: s.weight_kg,
           target: s.duration_sec ? null : s.reps_max ? `${s.reps_min}–${s.reps_max}` : null,
-          planned: { weight: s.weight_kg, duration: s.duration_sec }, done: false, doneAt: null, restTaken: null,
+          planned: { reps: s.duration_sec ? null : s.reps_max ?? s.reps_min, weight: s.weight_kg, duration: s.duration_sec }, done: false, doneAt: null, restTaken: null,
         })),
       };
     }),
@@ -59,16 +59,22 @@ export function completeSet(at = Date.now()) {
 
 // Opens a set to do or to correct. A done set stays done, so looking at it loses nothing.
 export function openSet(index) {
+  leaveSet();
   Object.assign(state.workout, { hold: null, setIndex: index });
   state.workout.weightBefore = currentSet().weight;
 }
 
-// Closes a done set after a look or a correction, and goes back to the first one to do.
-export function closeSet() {
+// A weight corrected in a done set carries on to the next one, as when the set is done.
+function leaveSet() {
   const w = state.workout, { sets } = currentExercise(), set = currentSet(), next = firstOpenSet(currentExercise());
-  // a corrected weight carries on to the next set, as when the set is done
-  if (next > 0 && sets[next - 1] === set && set.weight !== w.weightBefore && sets[next].planned.weight === set.planned.weight) sets[next].weight = set.weight;
-  w.setIndex = next;
+  if (set?.done && next > 0 && sets[next - 1] === set && set.weight !== w.weightBefore && sets[next].planned.weight === set.planned.weight) sets[next].weight = set.weight;
+}
+
+// The set is to do again, with the values of the program. Returns how to undo it.
+export function resetSet() {
+  const set = currentSet(), before = { ...set }, { reps = set.reps, weight, duration } = set.planned;
+  Object.assign(set, { reps, weight, duration, done: false, doneAt: null, restTaken: null });
+  return () => Object.assign(set, before);
 }
 
 // Closes the rest and records how long it really was.
@@ -76,10 +82,13 @@ export function endRest() {
   const { rest, exercises } = state.workout;
   if (rest) exercises[rest.of[0]].sets[rest.of[1]].restTaken = Math.min(3600, Math.round((Date.now() - rest.startedAt) / 1000));
   state.workout.rest = null;
+  // the rest is over: from a done set, go back to the one to do
+  if (currentSet()?.done) { leaveSet(); state.workout.setIndex = firstOpenSet(currentExercise()); }
 }
 
 export function goToExercise(step) {
   const w = state.workout;
+  leaveSet();
   w.hold = null;
   w.index = Math.max(0, Math.min(w.exercises.length - 1, w.index + step));
   w.setIndex = firstOpenSet(currentExercise());
