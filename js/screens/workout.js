@@ -5,7 +5,7 @@ import { loadDrawing } from '../load-drawing.js';
 import { exerciseIcon } from '../exercise-icon.js';
 import { $, esc, formatKg, formatTime, formatDuration, toMinutes, plural, videoLink } from '../ui.js';
 
-const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
+const tick = '<span class="tick" role="img" aria-label="Fatta"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
 const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? formatDuration(s.duration) : s.reps}`;
 
 export function workoutScreen() {
@@ -40,11 +40,11 @@ function openSet(set, index, exercise) {
     <button data-action="step" data-column="${field}" data-by="${-by}" aria-label="${label}, diminuisci">−</button>
     <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" placeholder="–" value="${value}">
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
-  return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.done ? '<span class="dim small">Già fatta</span>' : set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
+  return `<div class="open-set ${set.done ? 'done' : ''}"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}${set.done ? tick : ''}</h3>
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
-    ${set.done ? '<p class="apart" style="margin-top:14px"><button class="link" data-action="resetSet">Azzera serie</button></p>'
+    ${set.done ? '<p class="apart" style="margin-top:14px"><button class="link" data-action="resetSet">Reset serie</button></p>'
       : `<button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button>`}</div>`;
 }
 

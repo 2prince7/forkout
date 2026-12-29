@@ -178,7 +178,7 @@ const actions = {
   selectSet({ set }) { training.openSet(+set); },
   resetSet() {
     const { workout } = state, undo = training.resetSet();
-    toast('Serie azzerata', () => { undo(); if (state.workout === workout) training.saveWorkout(); render(); });
+    toast('Reset della serie fatto', () => { undo(); if (state.workout === workout) training.saveWorkout(); render(); });
   },
   step({ column, by }) {
     const set = training.currentSet(), { min, max } = PERFORMED[column];
