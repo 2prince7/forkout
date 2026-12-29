@@ -14,6 +14,7 @@ const emptyView = () => ({
   exerciseId: null,      // open catalog exercise
   search: '', group: '', // catalog filters
   chartId: null,         // exercise of the weight chart
+  infoOpen: false,       // explanation of the weight changes, at the end of a workout
   sessionId: null,       // open past workout
   allSessions: false,    // show the whole list of past workouts
 });
