@@ -165,8 +165,9 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .top .back { justify-self: start; }
 .top .num { font-size: 19px; }
 .top .end { justify-self: end; font-weight: 650; color: var(--accent-text); }
-.progress { display: flex; gap: 5px; padding: 6px 16px 0; }
+.progress { display: flex; gap: 7px; padding: 6px 16px 0; }
 .progress i { height: 9px; flex: 1; border-radius: 5px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.progress .current { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .progress b { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
 .exercise-title { display: flex; gap: 13px; align-items: center; padding: 18px 18px 14px; }
 .exercise-title > .video { margin-left: auto; }
