@@ -42,13 +42,12 @@ function openSet(set, index, exercise) {
     <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" placeholder="–" value="${value}">
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
   const title = `Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}`;
-  // a done set folds again with a tap on its title
-  return `<div class="open-set ${set.done ? 'done' : ''}"><h3>${set.done ? `<button data-action="closeSet" aria-expanded="true">${title}${tick}</button>` : title}</h3>
+  // a done set folds again with a tap on its title, and a tap on its tick makes it to do again
+  return `<div class="open-set ${set.done ? 'done' : ''}"><h3>${set.done ? `<button data-action="closeSet" aria-expanded="true">${title}</button><button class="untick" data-action="resetSet" aria-label="Togli la spunta alla serie ${index + 1}">${tick}</button>` : title}</h3>
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
-    ${set.done ? '<p class="apart" style="margin-top:14px"><button class="link" data-action="resetSet">Reset serie</button></p>'
-      : `<button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button>`}</div>`;
+    ${set.done ? '' : `<button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button>`}</div>`;
 }
 
 export const workoutFooter = () => {
