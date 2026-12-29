@@ -119,6 +119,9 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .rows > .fold { display: block; padding: 0; }
 .fold > button { display: flex; width: 100%; align-items: center; gap: 13px; text-align: left; padding: 11px 16px; border-radius: 0; }
 .fold > button > :nth-last-child(2) { flex: 1; }
+/* The same arrow turned upwards when open, so its size never changes */
+.fold-arrow { flex: none; }
+[aria-expanded=true] > .fold-arrow { transform: rotate(-90deg); }
 .fold > div { padding: 2px 16px 14px; }
 
 .icon { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--group) 34%, var(--card)); color: color-mix(in srgb, var(--group) 62%, var(--ink)); }
