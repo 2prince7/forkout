@@ -111,6 +111,7 @@ export function endRest() {
 export function goToExercise(step) {
   const w = state.workout;
   leaveSet();
+  if (w.rest?.endsAt <= Date.now()) closeRest(); // already over: no need to say it on another exercise
   w.hold = null;
   w.index = Math.max(0, Math.min(w.exercises.length - 1, w.index + step));
   w.setIndex = firstOpenSet(currentExercise());

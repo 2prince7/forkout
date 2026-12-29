@@ -237,7 +237,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .info[aria-expanded=true] span { background: var(--dim); color: var(--bg); }
 .change-all { display: flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; font-size: 13px; white-space: nowrap; cursor: pointer; }
 .change-all input { width: 24px; height: 24px; }
-.main small { display: block; font-size: 13px; font-weight: 400; line-height: 1.2; opacity: .85; }
+#workout-footer .lit { background: var(--accent); color: #fff; }
 .change .num { font-size: 17px; flex: none; }
 
 /* ---------- Settings ---------- */
