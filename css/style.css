@@ -166,9 +166,6 @@ textarea { display: block; resize: none; field-sizing: content; padding-block: 1
 .field { display: block; margin-top: 12px; font-size: 14px; color: var(--dim); }
 .field input, .field textarea { margin-top: 5px; color: var(--ink); }
 #screen > .pad > .field > input, #screen > .pad > .field > textarea, .day-name-row input, .filters > .field > input, .filters .list > summary { background-color: var(--card); box-shadow: var(--shadow); }
-/* what is filled in looks hollow, typed or chosen from a list; the buttons are the raised ones */
-.field input, .field textarea, .set-row input, .list summary { box-shadow: var(--well) !important; }
-:is(.card, .rows) :is(.field > input, .set-row > input, .list summary) { background-color: color-mix(in srgb, var(--bg) 50%, var(--card)); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
 /* A choice: the options float over the page, see js/dropdown.js */
 .list { margin-top: 5px; color: var(--ink); font-size: 16px; }
@@ -229,7 +226,7 @@ textarea { display: block; resize: none; field-sizing: content; padding-block: 1
 .open-set.done { padding-bottom: 4px; }
 .open-set .link { margin-bottom: 6px; }
 .steppers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin: 12px 0; }
-.stepper { display: grid; grid-template-columns: 44px 1fr 44px; background: color-mix(in srgb, var(--bg) 50%, var(--card)); box-shadow: var(--well); border-radius: 16px; overflow: hidden; margin-top: 5px; }
+.stepper { display: grid; grid-template-columns: 44px 1fr 44px; background: var(--soft); border-radius: 16px; overflow: hidden; margin-top: 5px; }
 .stepper button { height: 62px; padding: 0; font-size: 25px; border-radius: 0; color: var(--accent-text); touch-action: pan-x pan-y; }
 .stepper input { border: 0; border-radius: 0; height: 62px; padding: 0; text-align: center; font-size: 25px; font-weight: 750; font-variant-numeric: tabular-nums; background: none; }
 #hold-time { font-size: 76px; text-align: center; margin: 12px 0; }
