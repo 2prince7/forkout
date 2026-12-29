@@ -18,7 +18,7 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/db.js` | Reads from and saves to Supabase |
 | `js/storage.js` | Data kept on the phone |
 | `js/theme.js` | Light and dark colors |
-| `js/device.js` | Keeps the screen on, blocks the zoom, puts the page back in place after a rotation |
+| `js/device.js` | Keeps the screen on, blocks the zoom, puts the page back in place after a rotation, keeps it above the keyboard |
 | `js/load-drawing.js` | Drawing of plates, dumbbells and weight stack |
 | `js/sidebar.js` | Menu on the left, only in wide windows |
 | `js/slide.js` | The selection that slides in the menu, in the days of the Home and in the rows of choices |

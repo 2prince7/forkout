@@ -67,7 +67,9 @@ export function readLink(text) {
 // Opens the demonstration of an exercise. Nothing when the link is missing.
 export const videoLink = url => url ? `<a class="video" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg>Video</a>` : '';
 
-export const backTo = (screen, label) => `<button class="back" data-action="go" data-id="${screen}">‹ ${label}</button>`;
+// The way back stays in sight while the page scrolls. "attributes" say what the button does.
+export const backBar = (attributes, label) => `<div class="top-bar"><button class="back" ${attributes}>‹ ${label}</button></div>`;
+export const backTo = (screen, label) => backBar(`data-action="go" data-id="${screen}"`, label);
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
