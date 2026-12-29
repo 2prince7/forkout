@@ -75,12 +75,11 @@ function leaveSet() {
   if (set?.done && next > 0 && sets[next - 1] === set && set.weight !== w.weightBefore && sets[next].planned.weight === set.planned.weight) sets[next].weight = set.weight;
 }
 
-// The set is to do again, with the values of the program. Returns how to undo it.
+// The set is to do again, with the values of the program. Its rest goes too.
 export function resetSet() {
-  const w = state.workout, { rest } = w, set = currentSet(), before = { ...set }, { reps = set.reps, weight, duration } = set.planned;
+  const w = state.workout, { rest } = w, set = currentSet(), { reps = set.reps, weight, duration } = set.planned;
   Object.assign(set, { reps, weight, duration, done: false, doneAt: null, restTaken: null });
-  if (rest && w.exercises[rest.of[0]].sets[rest.of[1]] === set) w.rest = null; // its rest goes too
-  return () => { Object.assign(set, before); w.rest ??= rest; };
+  if (rest && w.exercises[rest.of[0]].sets[rest.of[1]] === set) w.rest = null;
 }
 
 // Closes the rest and records how long it really was. Its set folds and the next one opens.
