@@ -200,8 +200,7 @@ const actions = {
     rest.endsAt += by * 1000;
     rest.length = Math.max(rest.length, (rest.endsAt - Date.now()) / 1000);
   },
-  endRest: training.endRest,
-  closeRest: training.closeRest,
+  endRest() { training.endRest(); },
   shrinkRest() { state.workout.rest.small = true; },
   growRest() { state.workout.rest.small = false; },
   moveExercise({ step }) { training.goToExercise(+step); },
@@ -424,7 +423,7 @@ function afterSet(result) {
   if (result === 'finished') actions.finish();
 }
 setInterval(() => {
-  const result = training.checkTimers();
+  const result = training.checkTimers(!!document.activeElement?.matches('input, textarea, select'));
   if (result) { afterSet(result); training.saveWorkout(); render(); }
   else updateClocks(state.signedIn && view().screen === 'workout');
 }, 250);

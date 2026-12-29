@@ -156,6 +156,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 
 /* ---------- Bottom message ---------- */
 #toast { position: absolute; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--bg); border-radius: 18px; padding: 4px 6px 4px 18px; display: flex; justify-content: space-between; align-items: center; min-height: 52px; z-index: 5; pointer-events: none; }
+#workout-footer:not([hidden]) ~ #toast { bottom: calc(80px + env(safe-area-inset-bottom)); } /* never over "Successivo" */
 #toast button { pointer-events: auto; font-weight: 650; text-decoration: underline; }
 
 /* ---------- Workout ---------- */
@@ -183,6 +184,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .load svg { display: block; height: 104px; max-width: 100%; margin: 0 auto 12px; }
 .set-list { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin: 0 16px 20px; overflow: hidden; }
 .open-set { position: relative; padding: 16px; }
+.open-set.done { padding-bottom: 0; }
 .open-set .link { margin-bottom: 6px; }
 .steppers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin: 12px 0; }
 .stepper { display: grid; grid-template-columns: 44px 1fr 44px; background: var(--soft); border-radius: 16px; overflow: hidden; margin-top: 5px; }
@@ -204,22 +206,17 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 /* ---------- Rest ---------- */
 #rest { position: absolute; inset: 0; z-index: 3; background: var(--tint); display: flex; flex-direction: column; overflow: hidden; }
 #rest-level { position: absolute; inset: 0; background: var(--tint-strong); transform-origin: bottom; }
-#rest.over { background: var(--accent); color: #fff; }
-#rest.over #rest-level { display: none; }
 .rest-body { position: relative; flex: 1; display: grid; place-content: center; text-align: center; gap: 10px; padding: 20px; }
 #rest-clock { font-size: 104px; line-height: 1; letter-spacing: -.03em; }
 .rest-buttons { position: relative; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); }
 #rest .ghost { background: color-mix(in srgb, var(--card) 65%, transparent); min-height: 50px; }
 #rest .main { background: var(--ink); color: var(--bg); }
-#rest.over .main { background: #fff; color: #1b1515; }
 .rest-strip { position: relative; display: flex; width: calc(100% - 20px); min-height: 48px; margin: 4px 10px; padding: 0 14px; justify-content: space-between; align-items: center; background: var(--tint); font-weight: 650; overflow: hidden; }
 #rest-strip-level { position: absolute; inset: 0; background: var(--tint-strong); transform-origin: left; }
 .rest-strip:first-child { margin-top: 10px; }
 .rest-strip:last-child { margin-bottom: 10px; }
 .rest-strip span { position: relative; }
 .rest-strip .num { font-size: 20px; }
-.rest-strip.over { background: var(--accent); color: #fff; }
-.rest-strip.over #rest-strip-level { display: none; }
 
 /* ---------- End of workout ---------- */
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; font-size: 14px; }

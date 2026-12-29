@@ -40,27 +40,19 @@ export function nextExercise() {
   return [...exercises.slice(index + 1), ...exercises.slice(0, index)].find(e => firstOpenSet(e) >= 0);
 }
 
-// Marks the current set as done, moves to the next one and starts the rest.
+// Marks the current set as done and starts its rest. The set stays open until the rest ends.
 export function completeSet(at = Date.now()) {
-  const w = state.workout, exercise = currentExercise(), set = currentSet();
+  const w = state.workout, exercise = currentExercise(), set = currentSet(), index = w.setIndex;
   Object.assign(set, { done: true, doneAt: at });
   w.hold = null;
-  let next = firstOpenSet(exercise);
-  if (next >= 0) {
-    // a changed weight carries on to the next set, if both had the same planned weight
-    const following = exercise.sets[next];
-    if (next > exercise.sets.indexOf(set) && following.planned.weight === set.planned.weight) following.weight = set.weight;
-  } else {
-    // exercise finished: its rest is shown here, without one go straight to the next exercise
-    const open = nextExercise();
-    if (!open) { w.setIndex = -1; w.rest = null; return 'finished'; }
-    if (!exercise.rest) {
-      w.index = w.exercises.indexOf(open);
-      next = firstOpenSet(open);
-    }
-  }
-  w.setIndex = next;
-  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: true, of: [w.exercises.indexOf(exercise), exercise.sets.indexOf(set)] } : null;
+  w.weightBefore = set.weight;
+  const next = firstOpenSet(exercise), following = exercise.sets[next];
+  // a changed weight carries on to the next set, if both had the same planned weight
+  if (next > index && following.planned.weight === set.planned.weight) following.weight = set.weight;
+  if (next < 0 && !nextExercise()) { w.setIndex = -1; w.rest = null; return 'finished'; }
+  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: true, of: [w.index, index] } : null;
+  // without a rest go straight on
+  if (!w.rest) next < 0 ? goToExercise(w.exercises.indexOf(nextExercise()) - w.index) : w.setIndex = next;
   return 'next';
 }
 
@@ -91,27 +83,20 @@ export function resetSet() {
   return () => { Object.assign(set, before); w.rest ??= rest; };
 }
 
-// Closes the rest and records how long it really was.
-export function closeRest() {
+// Closes the rest and records how long it really was. Its set folds and the next one opens.
+// "auto" is a rest that ran out: a different set, opened meanwhile, is left as it is.
+export function endRest(at = Date.now(), auto = false) {
   const { rest, exercises } = state.workout;
-  if (rest) exercises[rest.of[0]].sets[rest.of[1]].restTaken = Math.min(3600, Math.round((Date.now() - rest.startedAt) / 1000));
+  if (!rest) return;
+  const set = exercises[rest.of[0]].sets[rest.of[1]];
+  set.restTaken = Math.min(3600, Math.round((at - rest.startedAt) / 1000));
   state.workout.rest = null;
-}
-
-// Closes the rest from the full screen, and shows the set to do.
-export function endRest() {
-  const { exercises } = state.workout;
-  closeRest();
-  // the rest is over: from a done set, go back to the one to do
-  if (currentSet()?.done) closeSet();
-  // or, if this exercise is finished, to the next one
-  if (firstOpenSet(currentExercise()) < 0 && nextExercise()) goToExercise(exercises.indexOf(nextExercise()) - state.workout.index);
+  if (currentSet()?.done && (!auto || currentSet() === set)) closeSet();
 }
 
 export function goToExercise(step) {
   const w = state.workout;
   leaveSet();
-  if (w.rest?.endsAt <= Date.now()) closeRest(); // already over: no need to say it on another exercise
   w.hold = null;
   w.index = Math.max(0, Math.min(w.exercises.length - 1, w.index + step));
   w.setIndex = firstOpenSet(currentExercise());
@@ -159,9 +144,12 @@ export function closeWorkout() {
 }
 
 // Called several times a second. Timers store the time they end at, so they
-// are still right after the phone was locked. Returns true if a set just ended.
-export function checkTimers() {
-  const w = state.workout;
-  if (!w) return false;
-  return w.hold && Date.now() >= w.hold.endsAt ? completeSet(w.hold.endsAt) : false;
+// are still right after the phone was locked. Returns true if a set or a rest just ended.
+// A rest waits while a field is being edited, or the text would be lost.
+export function checkTimers(typing) {
+  const w = state.workout, now = Date.now();
+  if (w?.hold && now >= w.hold.endsAt) return completeSet(w.hold.endsAt);
+  if (!w?.rest || now < w.rest.endsAt || typing) return false;
+  endRest(w.rest.endsAt, true);
+  return 'rested';
 }

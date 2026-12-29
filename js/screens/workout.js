@@ -6,7 +6,7 @@ import { exerciseIcon } from '../exercise-icon.js';
 import { $, esc, formatKg, formatTime, formatDuration, toMinutes, plural, videoLink } from '../ui.js';
 
 const tick = '<span class="tick" role="img" aria-label="Fatta"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l4 4 6-8"/></svg></span>';
-const restStrip = '<button class="rest-strip" id="rest-strip" data-action="growRest"><i id="rest-strip-level"></i><span id="rest-strip-title"></span><span class="num" id="rest-strip-clock"></span></button>';
+const restStrip = '<button class="rest-strip" id="rest-strip" data-action="growRest"><i id="rest-strip-level"></i><span>Recupero</span><span class="num" id="rest-strip-clock"></span></button>';
 const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? formatDuration(s.duration) : s.reps}`;
 
 export function workoutScreen() {
@@ -85,24 +85,14 @@ export function updateClocks(visible) {
   if (!w || !visible || !$('#elapsed')) return;
   $('#elapsed').textContent = formatTime((now - w.startedAt) / 1000);
   if (w.hold && $('#hold-time')) $('#hold-time').textContent = formatTime(Math.ceil((w.hold.endsAt - now) / 1000));
-  // "Successivo" lights up when the exercise is finished and so is its rest
-  $('#next-exercise').classList.toggle('lit', $('#next-exercise').dataset.action === 'nextOpen' && (!rest || rest.endsAt <= now));
+  // "Successivo" lights up when the exercise is finished and no rest is running
+  $('#next-exercise').classList.toggle('lit', $('#next-exercise').dataset.action === 'nextOpen' && !rest);
   if (!rest) return;
-  const left = (rest.endsAt - now) / 1000, over = left <= 0, clock = formatTime(Math.ceil(left));
-  panel.classList.toggle('over', over);
+  const left = Math.max(0, (rest.endsAt - now) / 1000), clock = formatTime(Math.ceil(left)), level = Math.min(1, left / rest.length);
   $('#rest-clock').textContent = clock;
-  $('#rest-clock').hidden = over;
-  $('#rest-title').textContent = over ? 'Recupero finito' : 'Recupero';
-  $('#rest-skip').textContent = over ? 'Inizia la serie' : 'Salta recupero';
-  $('#rest-adjust').hidden = over;
-  const level = Math.max(0, Math.min(1, left / rest.length));
   $('#rest-level').style.transform = `scaleY(${level})`;
   if ($('#rest-strip')) {
-    $('#rest-strip').classList.toggle('over', over);
-    // once it is over, a tap closes it instead of opening the full screen
-    $('#rest-strip').dataset.action = over ? 'closeRest' : 'growRest';
-    $('#rest-strip-title').textContent = over ? 'Recupero finito' : 'Recupero';
-    $('#rest-strip-clock').textContent = over ? '' : clock;
+    $('#rest-strip-clock').textContent = clock;
     $('#rest-strip-level').style.transform = `scaleX(${level})`;
   }
   const exercise = currentExercise(), next = exercise.sets.findIndex(s => !s.done), set = exercise.sets[next];
