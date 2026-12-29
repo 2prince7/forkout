@@ -9,7 +9,7 @@ const tick = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><pa
 const describe = s => `${s.weight == null ? '' : formatKg(s.weight) + ' kg × '}${s.duration ? formatDuration(s.duration) : s.reps}`;
 
 export function workoutScreen() {
-  const w = workout(), exercise = currentExercise(), finished = w.setIndex < 0;
+  const w = workout(), exercise = currentExercise(), finished = exercise.sets.every(s => s.done);
   const nextOpen = w.exercises.find(e => e.sets.some(s => !s.done));
   return `<div class="training">
     <div class="top"><button class="back" data-action="go" data-id="home">‹ Home</button><span class="num" id="elapsed"></span><button class="end" data-action="finish">Termina</button></div>
@@ -44,7 +44,7 @@ function openSet(set, index, exercise) {
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
-    ${set.done ? '<button class="main" data-action="closeSet">Ok</button><p class="apart" style="margin-top:14px"><button class="link" data-action="undoSet">Segna come da fare</button></p>'
+    ${set.done ? '<p class="apart" style="margin-top:14px"><button class="link" data-action="resetSet">Azzera serie</button></p>'
       : `<button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button>`}</div>`;
 }
 

@@ -176,8 +176,10 @@ const actions = {
   },
   resume() { state.workout.endedAt = null; view().screen = 'workout'; },
   selectSet({ set }) { training.openSet(+set); },
-  closeSet: training.closeSet,
-  undoSet() { Object.assign(training.currentSet(), { done: false, doneAt: null, restTaken: null }); },
+  resetSet() {
+    const { workout } = state, undo = training.resetSet();
+    toast('Serie azzerata', () => { undo(); if (state.workout === workout) training.saveWorkout(); render(); });
+  },
   step({ column, by }) {
     const set = training.currentSet(), { min, max } = PERFORMED[column];
     set[column] = Math.min(max, Math.max(min, Math.round((set[column] + +by) * 100) / 100));
