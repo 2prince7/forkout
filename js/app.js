@@ -269,6 +269,12 @@ const fields = {
     }
   },
   programName(input) { rename(input, openProgram(), 'program'); },
+  programNotes(input) {
+    const program = openProgram();
+    input.value = input.value.trim();
+    program.notes = input.value || null;
+    db.updateRow('program', program.id, { notes: program.notes });
+  },
   dayName(input) { rename(input, openDay(), 'program_day'); },
   rest(input) {
     const item = openItem(), value = readNumber(input.value, { max: 3600 });

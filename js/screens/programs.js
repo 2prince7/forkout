@@ -20,6 +20,7 @@ function programList() {
       `<button data-action="openProgram" data-id="${p.id}" aria-pressed="${p === program}">${esc(p.name)}</button>`).join('')}
       <button data-action="newProgram">+ Nuova</button></div>
     <label class="field" style="margin-top:18px">Nome della scheda<input id="program-name" data-field="programName" maxlength="60" value="${esc(program.name)}"></label>
+    <label class="field">Note<textarea id="program-notes" data-field="programNotes" rows="2" maxlength="1000" placeholder="es. ottobre-novembre">${esc(program.notes)}</textarea></label>
     <div style="margin:10px 0 18px">${program.is_active
       ? '<p class="dim">È la scheda attiva: i giorni si alternano in questo ordine.</p>'
       : `<button class="ghost" data-action="activate" ${program.days.length ? '' : 'disabled'}>Rendi attiva</button>`}</div>
