@@ -176,6 +176,7 @@ const actions = {
   },
   resume() { state.workout.endedAt = null; view().screen = 'workout'; },
   selectSet({ set }) { training.openSet(+set); },
+  closeSet: training.closeSet,
   resetSet() {
     const { workout } = state, undo = training.resetSet();
     toast('Reset della serie fatto', () => { undo(); if (state.workout === workout) training.saveWorkout(); render(); });

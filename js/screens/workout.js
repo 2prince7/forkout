@@ -40,7 +40,9 @@ function openSet(set, index, exercise) {
     <button data-action="step" data-column="${field}" data-by="${-by}" aria-label="${label}, diminuisci">−</button>
     <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" placeholder="–" value="${value}">
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
-  return `<div class="open-set ${set.done ? 'done' : ''}"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}${set.done ? tick : ''}</h3>
+  const title = `Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}`;
+  // a done set folds again with a tap on its title
+  return `<div class="open-set ${set.done ? 'done' : ''}"><h3>${set.done ? `<button data-action="closeSet" aria-expanded="true">${title}${tick}</button>` : title}</h3>
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}

@@ -64,6 +64,12 @@ export function openSet(index) {
   state.workout.weightBefore = currentSet().weight;
 }
 
+// Folds a done set and goes back to the one to do, if there is one.
+export function closeSet() {
+  leaveSet();
+  state.workout.setIndex = firstOpenSet(currentExercise());
+}
+
 // A weight corrected in a done set carries on to the next one, as when the set is done.
 function leaveSet() {
   const w = state.workout, { sets } = currentExercise(), set = currentSet(), next = firstOpenSet(currentExercise());
@@ -83,7 +89,7 @@ export function endRest() {
   if (rest) exercises[rest.of[0]].sets[rest.of[1]].restTaken = Math.min(3600, Math.round((Date.now() - rest.startedAt) / 1000));
   state.workout.rest = null;
   // the rest is over: from a done set, go back to the one to do
-  if (currentSet()?.done) { leaveSet(); state.workout.setIndex = firstOpenSet(currentExercise()); }
+  if (currentSet()?.done) closeSet();
 }
 
 export function goToExercise(step) {
