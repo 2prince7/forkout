@@ -1,10 +1,13 @@
 // Exercise catalog: search, edit, archive, new exercise.
 import { state, openDay, MUSCLE_GROUPS, EQUIPMENT } from '../state.js';
-import { esc, backTo } from '../ui.js';
+import { esc, backTo, videoLink } from '../ui.js';
 import { exerciseIcon } from '../exercise-icon.js';
 
 // A missing value shows as such, instead of looking like the first of the list
 const options = (list, selected) => (selected === null ? '<option value="" selected>Nessuno</option>' : '') + list.map(name => `<option ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
+
+// The link to paste, with the button that opens it next to it
+const videoField = (attributes, url) => `<div class="video-field"><label class="field">Video<input ${attributes} type="url" maxlength="500" autocomplete="off" placeholder="Incolla il link" value="${esc(url)}"></label>${videoLink(url)}</div>`;
 
 // "extra" goes below the list, or below the filters when the window is wide
 const filters = (extra = '') => `<div class="catalog"><div class="filters">
@@ -23,7 +26,7 @@ export const exercisesScreen = () => `<div class="pad">${backTo('settings', 'Imp
       <label class="field">Attrezzo<select id="new-equipment">${options(EQUIPMENT)}</select></label>
     </div>
     <label class="field">Note tecniche<input id="new-notes" maxlength="300" autocomplete="off" placeholder="es. panca a 45°"></label>
-    <label class="field">Video<input id="new-video" type="url" maxlength="500" autocomplete="off" placeholder="Incolla il link"></label>
+    ${videoField('id="new-video"')}
     <button class="main" style="margin-top:16px">Aggiungi al catalogo</button>
   </form></div>`)}</div>`;
 
@@ -51,7 +54,7 @@ const editor = e => `<div>
     <label class="field">Attrezzo<select id="edit-equipment" data-field="exercise" data-column="equipment">${options(EQUIPMENT, e.equipment)}</select></label>
   </div>
   <label class="field">Note tecniche<input id="edit-notes" data-field="exercise" data-column="notes" maxlength="300" value="${esc(e.notes)}"></label>
-  <label class="field">Video<input id="edit-video" type="url" data-field="exercise" data-column="video_url" maxlength="500" autocomplete="off" placeholder="Incolla il link" value="${esc(e.video_url)}"></label>
+  ${videoField('id="edit-video" data-field="exercise" data-column="video_url"', e.video_url)}
   <div class="actions" style="flex-wrap:nowrap;justify-content:space-between">
     <p class="dim small">${e.archived_at ? 'Non compare quando componi una scheda.' : 'Se lo archivi resta nelle schede e nello storico, ma non lo trovi più tra quelli da aggiungere.'}</p>
     <button class="link" data-action="toggleArchive" data-id="${e.id}">${e.archived_at ? 'Riattiva' : 'Archivia'}</button>

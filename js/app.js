@@ -1,7 +1,7 @@
 // Entry point: draws the current screen and reacts to taps and edits.
 // Every button has data-action="name": the name matches a function in "actions".
 import { state, resetView, activeProgram, openProgram, openDay, openItem, exerciseById, dayTitle } from './state.js';
-import { $, readNumber, readMinutes, readLink, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo } from './ui.js';
+import { $, readNumber, readMinutes, readLink, toMinutes, formatDuration, describeWeight, toast, hideToast, runUndo, videoLink } from './ui.js';
 import * as db from './db.js';
 import { loginScreen, login } from './screens/login.js';
 import { homeScreen } from './screens/home.js';
@@ -322,8 +322,23 @@ function refreshItem(item) {
   $('#weight-' + item.id).textContent = describeWeight(item.sets);
 }
 
-document.addEventListener('change', event => fields[event.target.dataset.field]?.(event.target));
+// Keeps the button next to a video link in step with the text. An unchanged button
+// is left in place: replacing it while it is being tapped would lose the tap.
+function refreshVideo(input) {
+  const field = input.closest('.video-field');
+  if (!field) return;
+  const button = field.querySelector('.video'), url = readLink(input.value);
+  if (button?.getAttribute('href') === url) return;
+  button?.remove();
+  field.insertAdjacentHTML('beforeend', videoLink(url));
+}
+
+document.addEventListener('change', event => {
+  fields[event.target.dataset.field]?.(event.target);
+  refreshVideo(event.target);
+});
 document.addEventListener('input', event => {
+  refreshVideo(event.target);
   if (event.target.id !== 'search') return;
   view().search = event.target.value;
   $('#exercise-list').innerHTML = exerciseList();
