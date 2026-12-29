@@ -92,10 +92,16 @@ export function resetSet() {
 }
 
 // Closes the rest and records how long it really was.
-export function endRest() {
+export function closeRest() {
   const { rest, exercises } = state.workout;
   if (rest) exercises[rest.of[0]].sets[rest.of[1]].restTaken = Math.min(3600, Math.round((Date.now() - rest.startedAt) / 1000));
   state.workout.rest = null;
+}
+
+// Closes the rest from the full screen, and shows the set to do.
+export function endRest() {
+  const { exercises } = state.workout;
+  closeRest();
   // the rest is over: from a done set, go back to the one to do
   if (currentSet()?.done) closeSet();
   // or, if this exercise is finished, to the next one
