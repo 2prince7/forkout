@@ -206,9 +206,11 @@ const actions = {
   moveExercise({ step }) { training.goToExercise(+step); },
   nextOpen() {
     const { exercises, index } = state.workout;
-    training.goToExercise(exercises.findIndex(e => e.sets.some(s => !s.done)) - index);
+    training.goToExercise(exercises.indexOf(training.nextExercise()) - index);
   },
+  toggleInfo() { view().infoOpen = !view().infoOpen; },
   finish() {
+    view().infoOpen = false;
     Object.assign(state.workout, { hold: null, rest: null, endedAt: Date.now() });
     view().screen = 'finish';
   },
@@ -259,7 +261,18 @@ const fields = {
     const start = $('[data-action=startHold]'); // missing while a done set is corrected
     if (column === 'duration' && start) start.textContent = `Avvia ${formatDuration(value)}`;
   },
-  change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
+  change(input) {
+    state.workout.choices[input.dataset.key] = input.checked;
+    training.saveWorkout();
+    if ($('#change-all')) $('#change-all').checked = training.weightChanges().every(c => c.checked);
+  },
+  changeAll(input) {
+    for (const box of document.querySelectorAll('[data-field=change]')) {
+      box.checked = input.checked;
+      state.workout.choices[box.dataset.key] = input.checked;
+    }
+    training.saveWorkout();
+  },
   chartExercise(input) { view().chartId = input.value; render(); },
   async userName(input) {
     const before = state.userName, name = input.value.trim();

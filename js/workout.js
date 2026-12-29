@@ -34,6 +34,12 @@ export function startWorkout(day, userId) {
   };
 }
 
+// The next exercise with sets to do, starting from here and then from the top.
+export function nextExercise() {
+  const { exercises, index } = state.workout;
+  return [...exercises.slice(index + 1), ...exercises.slice(0, index)].find(e => firstOpenSet(e) >= 0);
+}
+
 // Marks the current set as done, moves to the next one and starts the rest.
 export function completeSet(at = Date.now()) {
   const w = state.workout, exercise = currentExercise(), set = currentSet();
@@ -45,15 +51,16 @@ export function completeSet(at = Date.now()) {
     const following = exercise.sets[next];
     if (next > exercise.sets.indexOf(set) && following.planned.weight === set.planned.weight) following.weight = set.weight;
   } else {
-    // exercise finished: go to the next unfinished one, starting from here
-    const order = [...w.exercises.slice(w.index + 1), ...w.exercises.slice(0, w.index)];
-    const open = order.find(e => firstOpenSet(e) >= 0);
+    // exercise finished: its rest is shown here, without one go straight to the next exercise
+    const open = nextExercise();
     if (!open) { w.setIndex = -1; w.rest = null; return 'finished'; }
-    w.index = w.exercises.indexOf(open);
-    next = firstOpenSet(open);
+    if (!exercise.rest) {
+      w.index = w.exercises.indexOf(open);
+      next = firstOpenSet(open);
+    }
   }
   w.setIndex = next;
-  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: false, of: [w.exercises.indexOf(exercise), exercise.sets.indexOf(set)] } : null;
+  w.rest = exercise.rest ? { startedAt: at, endsAt: at + exercise.rest * 1000, length: exercise.rest, small: true, of: [w.exercises.indexOf(exercise), exercise.sets.indexOf(set)] } : null;
   return 'next';
 }
 
@@ -78,9 +85,10 @@ function leaveSet() {
 
 // The set is to do again, with the values of the program. Returns how to undo it.
 export function resetSet() {
-  const set = currentSet(), before = { ...set }, { reps = set.reps, weight, duration } = set.planned;
+  const w = state.workout, { rest } = w, set = currentSet(), before = { ...set }, { reps = set.reps, weight, duration } = set.planned;
   Object.assign(set, { reps, weight, duration, done: false, doneAt: null, restTaken: null });
-  return () => Object.assign(set, before);
+  if (rest && w.exercises[rest.of[0]].sets[rest.of[1]] === set) w.rest = null; // its rest goes too
+  return () => { Object.assign(set, before); w.rest ??= rest; };
 }
 
 // Closes the rest and records how long it really was.
@@ -90,6 +98,8 @@ export function endRest() {
   state.workout.rest = null;
   // the rest is over: from a done set, go back to the one to do
   if (currentSet()?.done) closeSet();
+  // or, if this exercise is finished, to the next one
+  if (firstOpenSet(currentExercise()) < 0 && nextExercise()) goToExercise(exercises.indexOf(nextExercise()) - state.workout.index);
 }
 
 export function goToExercise(step) {
