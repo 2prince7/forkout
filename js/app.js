@@ -11,6 +11,7 @@ import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } fr
 import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
 import { updateSidebar } from './sidebar.js';
+import { readSelections, drawSelections } from './slide.js';
 import * as training from './workout.js';
 import * as storage from './storage.js';
 import { keepScreenOn } from './device.js';
@@ -22,11 +23,12 @@ const SCREENS = { home: homeScreen, settings: settingsScreen, programs: programs
 let lastPlace = '';
 function render() {
   const place = [view().screen, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
-  const scroll = place === lastPlace ? $('#screen').scrollTop : 0;
+  const scroll = place === lastPlace ? $('#screen').scrollTop : 0, selections = readSelections();
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
   lastPlace = place;
   updateSidebar();
+  drawSelections(selections);
   const inWorkout = view().screen === 'workout';
   $('#workout-footer').hidden = !inWorkout;
   if (inWorkout) $('#workout-footer').innerHTML = workoutFooter();
@@ -80,10 +82,7 @@ const actions = {
   retry() { start(); return false; }, // false = do not redraw now
   go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
   chooseTheme({ id }) { window.theme.choose(id); },
-  stepDay({ step }) {
-    const { days } = activeProgram(), shown = days.find(d => d.id === (view().todayId ?? state.nextDayId)) ?? days[0];
-    view().todayId = days[(days.indexOf(shown) + +step + days.length) % days.length].id;
-  },
+  chooseDay({ id }) { view().todayId = id; },
 
   // History
   loadHistory() { loadHistory(); },

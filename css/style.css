@@ -102,12 +102,16 @@ select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-o
 .segments [aria-pressed=true] { background: var(--card); }
 
 /* Arrows to change day, inside the Home card */
-.day-switch { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
-.day-switch button { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 55%, transparent); touch-action: pan-x pan-y; }
-.day-switch svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.day-switch p { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.day-switch span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; opacity: .6; }
-.day-switch .chosen { background: var(--ink); color: var(--bg); opacity: 1; }
+.day-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.day-switch button { flex: none; width: 54px; height: 54px; padding: 0; border-radius: 50%; font-size: 20px; font-weight: 700; background: color-mix(in srgb, var(--card) 55%, transparent); touch-action: pan-x pan-y; }
+.day-switch [aria-pressed=true] { background: var(--ink); color: var(--bg); }
+
+/* Drawn by js/slide.js behind the chosen button, which then needs no background of its own */
+#sidebar, .segments, .day-switch { position: relative; isolation: isolate; }
+.selection { position: absolute; z-index: -1; pointer-events: none; border-radius: 13px; background: var(--card); }
+.day-switch > .selection { border-radius: 50%; background: var(--ink); }
+#sidebar > .selection { border-radius: 14px; background: var(--tint); }
+:is(#sidebar, .segments, .day-switch):has(> .selection) > :is([aria-pressed=true], [aria-current]) { background: none !important; }
 
 /* ---------- Lists ---------- */
 .rows { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 6px 0; }

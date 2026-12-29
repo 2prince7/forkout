@@ -5,11 +5,8 @@ import { esc, describeSets, describeWeight, daysAgo, plural } from '../ui.js';
 
 const GEAR = `<button class="gear" data-action="go" data-id="settings" aria-label="Impostazioni">${icon('settings')}</button>`;
 
-// Arrows around the letters of the days. After the last day it starts again from the first.
-const arrow = (step, label, path) => `<button data-action="stepDay" data-step="${step}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-const daySwitch = (days, day) => `<div class="day-switch">${arrow(-1, 'Giorno precedente', 'M15 5l-7 7 7 7')}
-        <p aria-label="Giorno ${days.indexOf(day) + 1} di ${days.length}">${days.map(d => `<span ${d === day ? 'class="chosen"' : ''}>${dayLetter(d.id)}</span>`).join('')}</p>
-        ${arrow(1, 'Giorno successivo', 'M9 5l7 7-7 7')}</div>`;
+// The letters of the days: a tap shows that day
+const daySwitch = (days, day) => `<div class="day-switch">${days.map(d => `<button data-action="chooseDay" data-id="${d.id}" aria-pressed="${d === day}" aria-label="Giorno ${esc(dayTitle(d))}">${dayLetter(d.id)}</button>`).join('')}</div>`;
 
 export function homeScreen() {
   const program = activeProgram(), { workout, waiting, lastWorkout } = state;
