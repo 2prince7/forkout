@@ -175,10 +175,9 @@ const actions = {
     view().screen = 'workout';
   },
   resume() { state.workout.endedAt = null; view().screen = 'workout'; },
-  selectSet({ set }) {
-    Object.assign(state.workout, { hold: null, setIndex: +set });
-    training.currentSet().done = false;
-  },
+  selectSet({ set }) { training.openSet(+set); },
+  closeSet: training.closeSet,
+  undoSet() { Object.assign(training.currentSet(), { done: false, doneAt: null, restTaken: null }); },
   step({ column, by }) {
     const set = training.currentSet(), { min, max } = PERFORMED[column];
     set[column] = Math.min(max, Math.max(min, Math.round((set[column] + +by) * 100) / 100));
@@ -254,7 +253,8 @@ const fields = {
     set[column] = value;
     training.saveWorkout();
     if (column === 'weight') $('#load').innerHTML = loadHtml();
-    if (column === 'duration') $('[data-action=startHold]').textContent = `Avvia ${formatDuration(value)}`;
+    const start = $('[data-action=startHold]'); // missing while a done set is corrected
+    if (column === 'duration' && start) start.textContent = `Avvia ${formatDuration(value)}`;
   },
   change(input) { state.workout.choices[input.dataset.key] = input.checked; training.saveWorkout(); },
   chartExercise(input) { view().chartId = input.value; render(); },

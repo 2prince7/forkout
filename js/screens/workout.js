@@ -19,7 +19,7 @@ export function workoutScreen() {
       ${exercise.notes ? `<p class="small">${esc(exercise.notes)}</p>` : ''}</div>${videoLink(exercise.video_url)}</div>
     <div id="load">${loadHtml()}</div>
     <div class="set-list">${exercise.sets.map((s, i) => i === w.setIndex ? openSet(s, i, exercise) : `
-      <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per riaprirla' : 'da fare'}">
+      <button class="set-line ${s.done ? 'done' : ''}" data-action="selectSet" data-set="${i}" aria-label="Serie ${i + 1}, ${describe(s)}, ${s.done ? 'fatta, tocca per correggerla' : 'da fare'}">
         <span class="num">${i + 1}</span><span class="num">${describe(s)}</span>${tick}</button>`).join('')}</div>
     ${finished ? `<div class="pad"><button class="main" data-action="${nextOpen ? 'nextOpen' : 'finish'}">${nextOpen ? 'Vai a ' + esc(nextOpen.name) : 'Termina allenamento'}</button></div>` : ''}</div>`;
 }
@@ -40,11 +40,12 @@ function openSet(set, index, exercise) {
     <button data-action="step" data-column="${field}" data-by="${-by}" aria-label="${label}, diminuisci">−</button>
     <input id="${field}" data-field="performed" data-column="${field}" inputmode="${mode}" autocomplete="off" placeholder="–" value="${value}">
     <button data-action="step" data-column="${field}" data-by="${by}" aria-label="${label}, aumenta">+</button></div></div>`;
-  return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
+  return `<div class="open-set"><h3>Serie ${index + 1} di ${exercise.sets.length}${set.done ? '<span class="dim small">Già fatta</span>' : set.target ? `<span class="dim small">Obiettivo ${set.target}</span>` : ''}</h3>
     <div class="steppers">${hideWeight ? '' : stepper('weight', 'Peso, kg', formatKg(set.weight), step, 'decimal')}
       ${timed ? (minutes ? stepper('duration', 'Durata, minuti', toMinutes(set.duration), 60, 'decimal') : stepper('duration', 'Durata, secondi', set.duration, 5, 'numeric')) : stepper('reps', 'Ripetizioni', set.reps, 1, 'numeric')}</div>
     ${hideWeight ? `<button class="link" data-action="addWeight" data-by="${step}">Aggiungi peso</button>` : ''}
-    <button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button></div>`;
+    ${set.done ? '<button class="main" data-action="closeSet">Ok</button><p class="apart" style="margin-top:14px"><button class="link" data-action="undoSet">Segna come da fare</button></p>'
+      : `<button class="main" data-action="${timed ? 'startHold' : 'completeSet'}">${timed ? `Avvia ${formatDuration(set.duration)}` : 'Serie fatta'}</button>`}</div>`;
 }
 
 export const workoutFooter = () => {
@@ -87,6 +88,6 @@ export function updateClocks(visible) {
   $('#rest-skip').textContent = over ? 'Inizia la serie' : 'Salta recupero';
   $('#rest-adjust').hidden = over;
   $('#rest-level').style.transform = `scaleY(${Math.max(0, Math.min(1, left / rest.length))})`;
-  const exercise = currentExercise(), set = currentSet();
-  if (set) $('#rest-next').textContent = rest.of[0] === w.index ? `Poi serie ${w.setIndex + 1} di ${exercise.sets.length}: ${describe(set)}` : `Poi ${exercise.name}`;
+  const exercise = currentExercise(), next = exercise.sets.findIndex(s => !s.done), set = exercise.sets[next];
+  if (set) $('#rest-next').textContent = rest.of[0] === w.index ? `Poi serie ${next + 1} di ${exercise.sets.length}: ${describe(set)}` : `Poi ${exercise.name}`;
 }
