@@ -57,6 +57,20 @@ export function completeSet(at = Date.now()) {
   return 'next';
 }
 
+// Opens a set to do or to correct. A done set stays done, so looking at it loses nothing.
+export function openSet(index) {
+  Object.assign(state.workout, { hold: null, setIndex: index });
+  state.workout.weightBefore = currentSet().weight;
+}
+
+// Closes a done set after a look or a correction, and goes back to the first one to do.
+export function closeSet() {
+  const w = state.workout, { sets } = currentExercise(), set = currentSet(), next = firstOpenSet(currentExercise());
+  // a corrected weight carries on to the next set, as when the set is done
+  if (next > 0 && sets[next - 1] === set && set.weight !== w.weightBefore && sets[next].planned.weight === set.planned.weight) sets[next].weight = set.weight;
+  w.setIndex = next;
+}
+
 // Closes the rest and records how long it really was.
 export function endRest() {
   const { rest, exercises } = state.workout;
