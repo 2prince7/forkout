@@ -1,5 +1,5 @@
 // Settings: name, programs, history, colors, logout. Everything that is not needed at every workout.
-import { state, activeProgram } from '../state.js';
+import { state, activeProgram, activeDietPlan } from '../state.js';
 import { icon } from '../sidebar.js';
 import { esc, backTo } from '../ui.js';
 
@@ -13,10 +13,16 @@ const tile = (id, title, text) => `<button class="tile" data-action="go" data-id
 export const settingsScreen = () => `<div class="pad">${backTo('home', 'Home')}<h1>Impostazioni</h1>
   <label class="profile"><span class="icon letter" id="name-badge" aria-hidden="true">${nameBadge(state.userName)}</span>
     <input id="shown-as" data-field="userName" aria-label="Come ti chiami" placeholder="Come ti chiami" autocomplete="off" enterkeyhint="done" maxlength="40" value="${esc(state.userName)}"></label>
+  <h2 class="section">Palestra</h2>
   <div class="tiles">
     ${tile('programs', 'Schede', activeProgram() ? `Attiva: <b>${esc(activeProgram().name)}</b>` : 'Nessuna scheda attiva')}
     ${tile('exercises', 'Esercizi', 'Il catalogo da cui componi le schede')}
     ${tile('history', 'Storico', 'Allenamenti fatti e pesi nel tempo')}
+  </div>
+  <h2 class="section">Dieta</h2>
+  <div class="tiles">
+    ${tile('plans', 'Piani dieta', activeDietPlan() ? `Attivo: <b>${esc(activeDietPlan().name)}</b>` : 'Nessun piano attivo')}
+    ${tile('foods', 'Alimenti', 'Il catalogo da cui componi i pasti')}
   </div>
   <h2 class="section">Tema</h2>
   <div class="segments" style="margin-top:0">${THEMES.map(([id, label]) =>

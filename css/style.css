@@ -331,11 +331,54 @@ textarea { display: block; resize: none; field-sizing: content; padding-block: 1
 .done-exercise { padding: 6px 0; }
 .done-exercise .small { display: block; }
 
+/* ---------- Diet ---------- */
+.home > .sections { margin: 14px 16px -6px; }
+/* the seven days on one line */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-inline: -8px; }
+.week button { width: 100%; height: auto; min-height: 0; aspect-ratio: 1; font-size: 17px; }
+.meal { margin-bottom: 14px; }
+.meal-name { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 16px 4px; }
+/* a component of the meal: a tap on it opens its substitutions */
+.part + .part { border-top: 1px solid var(--line); }
+.part-row { display: flex; width: 100%; align-items: center; gap: 13px; min-height: 56px; padding: 3px 16px; text-align: left; border-radius: 0; }
+.part-row .icon { width: 40px; height: 40px; }
+.part-row .icon svg { width: 22px; height: 22px; }
+.part-row .fold-arrow { width: 8px; color: var(--dim); transform: rotate(90deg); }
+.part-row[aria-expanded=true] .fold-arrow { transform: rotate(-90deg); }
+.part-row .fold-arrow.none { visibility: hidden; }
+.lines { flex: 1; display: grid; }
+/* one row for each food: icon, name, category and amount together */
+.food-line { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.food-line + .food-line { border-top: 1px solid var(--line); }
+.food-line .what { flex: 1; }
+.food-line .about { display: flex; flex-wrap: wrap; align-items: center; }
+.food-line > .num { white-space: nowrap; }
+.or { padding-left: 52px; line-height: 1; }
+.choices { margin: 2px 16px 12px; padding: 12px 14px; border-radius: 14px; background: var(--soft); }
+.choices li { display: grid; gap: 4px; padding: 9px 0; }
+.choices li + li { border-top: 1px solid var(--line); }
+.line { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+.line + .line { border-top: 1px dashed var(--line); padding-top: 4px; }
+.line b { font-weight: 600; }
+.line .small { display: block; }
+.line .num { font-size: 16px; white-space: nowrap; }
+.foot { text-align: center; margin-top: 4px; }
+/* editing */
+.food-row { display: grid; grid-template-columns: 1fr 84px 64px 36px; gap: 8px; align-items: center; margin-top: 8px; }
+.food-row.plain { grid-template-columns: 1fr auto 36px; }
+.food-row > span:first-child { overflow-wrap: anywhere; }
+.food-row input { padding: 0 6px; text-align: center; }
+.food-row button { padding: 0; }
+.part-title { margin-top: 18px; font-weight: 650; }
+.option + .option { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 2px; }
+.copy-day { margin: 12px 0 16px; }
+.copy-day summary { background-color: var(--card); box-shadow: var(--shadow); }
+
 /* ---------- Mouse ---------- */
 @media (hover: hover) and (pointer: fine) {
   .rows, .card { overflow: hidden; } /* the highlight follows the round corners */
-  .fold > button:hover, .card > button:not(.main):hover, .set-line:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-  .fold > button:focus-visible, .card > button:focus-visible, .set-line:focus-visible { outline-offset: -3px; }
+  .fold > button:hover, .card > button:not(.main):hover, .set-line:hover, button.part-row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .fold > button:focus-visible, .card > button:focus-visible, .set-line:focus-visible, .part-row:focus-visible { outline-offset: -3px; }
   .main:hover:enabled, .ghost:hover:enabled, .tile:hover, .gear:hover, .day-switch button:hover { filter: brightness(1.08); }
   .options label:hover span { background: var(--soft); }
   .link:hover { color: var(--ink); }
@@ -377,6 +420,10 @@ textarea { display: block; resize: none; field-sizing: content; padding-block: 1
   .home .hero > h1 + .main { grid-row: 1 / span 2; }
   .home .rows { columns: 2; column-gap: 0; }
   .home .rows > li { break-inside: avoid; }
+  .home > .sections { max-width: 360px; margin: 28px 32px -8px; }
+  /* Diet: whole meals on two columns */
+  .meals { columns: 2; column-gap: 20px; }
+  .home .meal { columns: auto; break-inside: avoid; }
 
   /* Filters and form stay still beside the list */
   .catalog { display: grid; grid-template-columns: 320px minmax(0, 1fr); column-gap: 28px; align-items: start; }
