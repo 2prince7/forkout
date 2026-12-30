@@ -24,11 +24,12 @@ export async function saveUserName(name) {
 }
 
 const byOrder = (a, b) => a.sort_order - b.sort_order;
+const AMOUNT = 'sort_order, is_alternative, quantity, quantity_max, unit, notes';
 
-// Loads the catalog and the programs. Programs arrive already nested:
+// Loads the catalogs, the programs and the diet plans. Programs arrive already nested:
 // program → program_day → program_exercise → program_set
 export async function loadAll() {
-  const [exercises, programs, next, last] = await Promise.all([
+  const [exercises, programs, next, last, foods, dietPlans] = await Promise.all([
     run(client.from('exercise').select('id, name, muscle_group, equipment, notes, video_url, archived_at')),
     run(client.from('program').select(`id, name, notes, is_active, created_at,
       days:program_day(id, name, sort_order,
@@ -36,7 +37,16 @@ export async function loadAll() {
           sets:program_set(set_number, reps_min, reps_max, duration_sec, weight_kg)))`).order('created_at')),
     run(client.rpc('next_program_day', {}, { get: true }).maybeSingle()),
     run(client.from('workout_session').select('started_at, day:program_day(id, name)').not('ended_at', 'is', null).order('started_at', { ascending: false }).limit(1).maybeSingle()),
+    run(client.from('food').select('id, name, category, icon, archived_at')),
+    run(client.from('diet_plan').select(`id, name, notes, is_active,
+      meals:plan_meal(id, name, notes, sort_order,
+        parts:meal_component(id, name, sort_order, options:component_option(id, sort_order, foods:option_food(id, food_id, ${AMOUNT}))),
+        menu:menu_meal(id, plan_meal_id, weekday, is_free, notes, foods:menu_food(id, meal_component_id, food_id, ${AMOUNT})))`).order('created_at').order('name')),
   ]);
+  for (const meal of dietPlans.flatMap(plan => plan.meals.sort(byOrder))) {
+    for (const part of meal.parts.sort(byOrder)) for (const option of part.options.sort(byOrder)) option.foods.sort(byOrder);
+    for (const menu of meal.menu) menu.foods.sort(byOrder);
+  }
   for (const program of programs) {
     program.days.sort(byOrder);
     for (const day of program.days) {
@@ -44,7 +54,7 @@ export async function loadAll() {
       for (const item of day.exercises) item.sets.sort((a, b) => a.set_number - b.set_number);
     }
   }
-  return { exercises, programs, nextDayId: next?.id ?? null, lastWorkout: last && { dayId: last.day?.id, name: last.day?.name, startedAt: Date.parse(last.started_at) } };
+  return { exercises, programs, foods, dietPlans, nextDayId: next?.id ?? null, lastWorkout: last && { dayId: last.day?.id, name: last.day?.name, startedAt: Date.parse(last.started_at) } };
 }
 
 // Finished workouts, the latest first: session → exercises in the order they were done → sets
@@ -99,11 +109,41 @@ export const saveOrder = (table, list) => {
   return save(() => Promise.all(moved.map(([id, sort_order]) => run(client.from(table).update({ sort_order }).eq('id', id)))));
 };
 
-// The database allows one active program: turn the other off first, then this one on.
-export const activateProgram = id => save(async () => {
-  await run(client.from('program').update({ is_active: false }).eq('is_active', true));
-  await run(client.from('program').update({ is_active: true }).eq('id', id));
+// The database allows one active program, and one active diet plan: turn the other off first, then this one on.
+export const activate = (table, id) => save(async () => {
+  await run(client.from(table).update({ is_active: false }).eq('is_active', true));
+  await run(client.from(table).update({ is_active: true }).eq('id', id));
 });
+
+// ---------- Diet ----------
+// Writes the rows as they are on screen, then removes the ones no longer there. Never the other way around:
+// if the signal drops halfway nothing is lost.
+async function replaceRows(table, parentColumn, parentIds, rows) {
+  if (rows.length) await run(client.from(table).upsert(rows));
+  let extra = client.from(table).delete().in(parentColumn, parentIds);
+  if (rows.length) extra = extra.not('id', 'in', `(${rows.map(row => row.id).join()})`);
+  await run(extra);
+}
+const amountRow = ({ id, food_id, is_alternative, quantity, quantity_max, unit, notes }, i) => ({ id, food_id, sort_order: i + 1, is_alternative, quantity, quantity_max, unit, notes });
+
+// The menus of one or more meals of a day, with their foods
+export function saveMenu(menus) {
+  const meals = menus.map(({ id, plan_meal_id, weekday, is_free, notes }) => ({ id, plan_meal_id, weekday, is_free, notes }));
+  const foods = menus.flatMap(menu => menu.foods.map((item, i) => ({ ...amountRow(item, i), menu_meal_id: menu.id, meal_component_id: item.meal_component_id })));
+  return save(async () => {
+    await run(client.from('menu_meal').upsert(meals));
+    await replaceRows('menu_food', 'menu_meal_id', meals.map(meal => meal.id), foods);
+  });
+}
+// The options of a component, with their foods
+export function savePart(part) {
+  const options = part.options.map(({ id }, i) => ({ id, meal_component_id: part.id, sort_order: i + 1 }));
+  const foods = part.options.flatMap(option => option.foods.map((item, i) => ({ ...amountRow(item, i), component_option_id: option.id })));
+  return save(async () => {
+    await replaceRows('component_option', 'meal_component_id', [part.id], options);
+    if (options.length) await replaceRows('option_food', 'component_option_id', options.map(option => option.id), foods);
+  });
+}
 
 // ---------- Finished workouts ----------
 // Every step can be repeated safely: if the signal drops halfway, the next try completes it.

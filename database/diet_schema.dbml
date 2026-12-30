@@ -1,0 +1,161 @@
+// =====================================================================
+//  Forkout — diet & gym web app — DIET section
+//  Structure of database/diet_schema.sql.
+//
+//  Every table has user_id → auth.users.id (Supabase user), not drawn.
+//  Table and column names are in English; stored values are in Italian.
+//
+//  Decisions (2026-12-30)
+//  - No calories, no macros, no log of what was eaten.
+//  - Foods are archived, never deleted once used.
+//  - Quantities belong to the plan and are raw weights.
+//  - Substitutions are only shown: choosing one does not change the plan.
+// =====================================================================
+
+Enum food_category {
+  "Carboidrati"
+  "Proteine"
+  "Frutta"
+  "Verdure"
+  "Grassi"
+  "Bevande"
+}
+
+Enum food_icon {
+  "Cereali"
+  "Carne"
+  "Pesce"
+  "Uova"
+  "Legumi"
+  "Vasetto"
+  "Barretta"
+  "Frutta"
+  "Verdura"
+  "Goccia"
+  "Tazza"
+}
+
+Enum food_unit {
+  "g"
+  "ml"
+  "pezzi"
+  "cucchiai"
+  "tazze"
+  "bicchieri"
+  "scatolette"
+  "a volontà"
+}
+
+Table food {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  name text [not null]
+  category food_category [not null]
+  icon food_icon [not null]
+  archived_at timestamptz [note: 'NULL = active; set = no longer offered when adding a food']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, name) [unique]
+  }
+}
+
+Table diet_plan {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  name text [not null]
+  notes text
+  is_active boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table plan_meal {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  diet_plan_id uuid [not null]
+  name text [not null, note: 'e.g. "Pranzo"']
+  notes text [note: 'e.g. "Solo se hai fame"']
+  sort_order smallint [not null, default: 1]
+}
+
+Table meal_component {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  plan_meal_id uuid [not null]
+  name text [not null, note: 'e.g. "Carboidrati"']
+  sort_order smallint [not null, default: 1]
+}
+
+Table component_option {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  meal_component_id uuid [not null]
+  sort_order smallint [not null, default: 1, note: '1 = base choice, then the substitutions']
+}
+
+Table option_food {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  component_option_id uuid [not null]
+  food_id uuid [not null]
+  sort_order smallint [not null, default: 1]
+  is_alternative boolean [not null, default: false, note: 'true = "or", in place of the food before it']
+  quantity numeric(7,2) [note: 'raw weight; NULL = not given']
+  quantity_max numeric(7,2) [note: 'only for a range, e.g. 150–200 g']
+  unit food_unit [not null, default: 'g']
+  notes text [note: 'e.g. "una volta a settimana"']
+}
+
+Table menu_meal {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  plan_meal_id uuid [not null]
+  weekday smallint [not null, note: '1 = Monday']
+  is_free boolean [not null, default: false, note: 'a free meal; its foods, if any, are ignored']
+  notes text [note: 'shown for a free meal, e.g. "Pizza o libera"']
+
+  indexes {
+    (plan_meal_id, weekday) [unique]
+  }
+}
+
+Table menu_food {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  menu_meal_id uuid [not null]
+  meal_component_id uuid [not null, note: 'where its substitutions are']
+  food_id uuid [note: 'NULL = any option of the component']
+  sort_order smallint [not null, default: 1]
+  is_alternative boolean [not null, default: false]
+  quantity numeric(7,2)
+  quantity_max numeric(7,2)
+  unit food_unit [not null, default: 'g']
+  notes text [note: 'e.g. "al pesto"']
+}
+
+Ref: plan_meal.diet_plan_id > diet_plan.id [delete: cascade]
+Ref: meal_component.plan_meal_id > plan_meal.id [delete: cascade]
+Ref: component_option.meal_component_id > meal_component.id [delete: cascade]
+Ref: option_food.component_option_id > component_option.id [delete: cascade]
+Ref: option_food.food_id > food.id [delete: restrict]
+Ref: menu_meal.plan_meal_id > plan_meal.id [delete: cascade]
+Ref: menu_food.menu_meal_id > menu_meal.id [delete: cascade]
+Ref: menu_food.meal_component_id > meal_component.id [delete: cascade]
+Ref: menu_food.food_id > food.id [delete: restrict]
+
+TableGroup diet_catalog {
+  food
+}
+
+TableGroup diet_scheme {
+  diet_plan
+  plan_meal
+  meal_component
+  component_option
+  option_food
+}
+
+TableGroup diet_menu {
+  menu_meal
+  menu_food
+}

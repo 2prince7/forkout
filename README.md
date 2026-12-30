@@ -1,6 +1,6 @@
 # Forkout
 
-Personal web app for the gym (and, later on, for the diet), used on the iPhone from the Home Screen and in the browser of a computer. The layout follows the size of the window.
+Personal web app for the gym and the diet, used on the iPhone from the Home Screen and in the browser of a computer. The layout follows the size of the window.
 
 Plain HTML, CSS and JavaScript, with no framework and no build step: the files in this repository are the ones that go online.
 
@@ -15,6 +15,8 @@ Files, code, comments and database structure are in English. The interface and t
 | `js/app.js` | Startup, button actions, fields and forms |
 | `js/state.js` | Data in memory and current screen |
 | `js/workout.js` | The workout in progress: sets, timers, weight changes |
+| `js/diet.js` | What the buttons, fields and forms of the diet do |
+| `js/food.js` | Foods as text: icon, category, amount, substitutions |
 | `js/db.js` | Reads from and saves to Supabase |
 | `js/storage.js` | Data kept on the phone |
 | `js/theme.js` | Light and dark colors |
@@ -42,6 +44,6 @@ and open `http://localhost:8000`. It works on the real data: every change is sav
 
 ## Database
 
-`database/gym_schema.sql` describes the schema as it is now, already installed, and must not be run again. Later changes are kept in `database/migrations/`.
+`database/gym_schema.sql` and `database/diet_schema.sql` describe the schema as it is now, already installed, and must not be run again. Later changes are kept in `database/migrations/`.
 
 The code only contains the Supabase publishable key. Data is protected by the login and by the RLS rules. The `secret` key and the database password must never be added here.

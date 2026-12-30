@@ -10,6 +10,9 @@ import { exercisesScreen, exerciseList } from './screens/exercises.js';
 import { workoutScreen, workoutFooter, finishScreen, loadHtml, updateClocks } from './screens/workout.js';
 import { settingsScreen, nameBadge } from './screens/settings.js';
 import { historyScreen, pointAtChart } from './screens/history.js';
+import { plansScreen } from './screens/plans.js';
+import { foodsScreen, foodList } from './screens/foods.js';
+import { dietControls } from './diet.js';
 import { updateSidebar } from './sidebar.js';
 import { readSelections, drawSelections } from './slide.js';
 import { showChoice } from './dropdown.js';
@@ -20,10 +23,10 @@ import { keepScreenOn } from './device.js';
 const view = () => state.view;
 
 // ---------- Rendering ----------
-const SCREENS = { home: homeScreen, settings: settingsScreen, programs: programsScreen, exercises: exercisesScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen };
+const SCREENS = { home: homeScreen, settings: settingsScreen, programs: programsScreen, exercises: exercisesScreen, history: historyScreen, workout: workoutScreen, finish: finishScreen, plans: plansScreen, foods: foodsScreen };
 let lastPlace = '';
 function render() {
-  const place = [view().screen, view().dayId, view().picking, view().pickedId, state.workout?.index].join();
+  const place = [view().screen, view().dayId, view().picking, view().pickedId, state.workout?.index, state.section, view().dietDay, view().weekday, view().adding, !view().weekday && view().mealId].join();
   const scroll = place === lastPlace ? $('#screen').scrollTop : 0, selections = readSelections();
   $('#screen').innerHTML = !state.signedIn ? loginScreen() : SCREENS[view().screen]();
   $('#screen').scrollTop = scroll;
@@ -81,7 +84,7 @@ const actions = {
     db.auth.signOut({ scope: 'local' });
   },
   retry() { start(); return false; }, // false = do not redraw now
-  go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false }); if (id === 'history') loadHistory(); },
+  go({ id }) { Object.assign(view(), { screen: id, dayId: null, itemId: null, picking: false, pickedId: null, exerciseId: null, search: '', group: '', sessionId: null, allSessions: false, dietDay: null, partOpen: null, weekday: null, mealId: null, partId: null, adding: false, foodId: null }); if (id === 'history') loadHistory(); },
   chooseTheme({ id }) { window.theme.choose(id); },
   chooseDay({ id }) { view().todayId = id; },
 
@@ -103,7 +106,7 @@ const actions = {
     state.programs.forEach(p => { p.is_active = p === program; });
     state.nextDayId = null;
     view().todayId = null;
-    db.activateProgram(program.id);
+    db.activate('program', program.id);
     toast(`${program.name} è la scheda attiva`);
   },
   deleteProgram() {
@@ -310,7 +313,7 @@ const fields = {
     db.saveSets(item.id, item.sets);
     refreshItem(item);
   },
-  group(input) { view().group = input.value; $('#exercise-list').innerHTML = exerciseList(); },
+  group(input) { view().group = input.value; refreshList(); },
   exercise(input) {
     const exercise = exerciseById(view().exerciseId), { column } = input.dataset;
     let value = input.value.trim();
@@ -328,6 +331,12 @@ const fields = {
   },
 };
 
+// The catalog on screen, exercises or foods
+function refreshList() {
+  const foods = $('#food-list');
+  if (foods) foods.innerHTML = foodList('any' in foods.dataset);
+  else $('#exercise-list').innerHTML = exerciseList();
+}
 const nameTaken = (name, except) => state.exercises.some(e => e !== except && e.name.toLowerCase() === name.toLowerCase());
 function reject(input, oldValue, message) { input.value = oldValue; toast(message); }
 function rename(input, row, table) {
@@ -361,7 +370,7 @@ document.addEventListener('input', event => {
   refreshVideo(event.target);
   if (event.target.id !== 'search') return;
   view().search = event.target.value;
-  $('#exercise-list').innerHTML = exerciseList();
+  refreshList();
 });
 
 // The chart follows the finger.
@@ -412,6 +421,12 @@ const forms = {
     render();
   },
 };
+// The diet has its own file for what its buttons, fields and forms do
+const diet = dietControls({ render, removeWithUndo, flushDelete, move, rename, reject });
+Object.assign(actions, diet.actions);
+Object.assign(fields, diet.fields);
+Object.assign(forms, diet.forms);
+
 document.addEventListener('submit', event => {
   event.preventDefault();
   forms[event.target.dataset.form]?.(event.target);
@@ -451,8 +466,19 @@ addEventListener('online', sendQuietly);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (view().screen === 'workout') keepScreenOn(true);
+  showToday();
   sendQuietly();
 });
+
+// The app often stays open overnight: the diet moves on to the new day, even if another one was chosen the day before.
+let lastDate = new Date().toDateString();
+function showToday() {
+  const date = new Date().toDateString();
+  if (date === lastDate) return;
+  lastDate = date;
+  view().dietDay = null;
+  if (state.signedIn && view().screen === 'home' && state.section === 'diet') render();
+}
 
 // ---------- History ----------
 // Read every time the screen opens. Meanwhile, or without signal, the last one read stays visible.
@@ -473,8 +499,8 @@ async function loadHistory() {
 
 // ---------- Startup ----------
 const cacheData = () => {
-  const { userId, exercises, programs, nextDayId, lastWorkout } = state;
-  storage.writeCache({ userId, exercises, programs, nextDayId, lastWorkout });
+  const { userId, exercises, programs, nextDayId, lastWorkout, foods, dietPlans } = state;
+  storage.writeCache({ userId, exercises, programs, nextDayId, lastWorkout, foods, dietPlans });
 };
 db.onAllSaved(() => { if (!pending) cacheData(); });
 
@@ -522,7 +548,7 @@ db.onSaveError(async error => {
 db.auth.onAuthStateChange((event, session) => {
   const user = session?.user ?? (event === 'SIGNED_OUT' ? null : db.storedUser()), userId = user?.id ?? null;
   if (userId === state.userId && event !== 'INITIAL_SESSION') return; // e.g. automatic token refresh
-  Object.assign(state, { userId, userName: user?.user_metadata?.name ?? '', userEmail: user?.email ?? '', signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null });
+  Object.assign(state, { userId, userName: user?.user_metadata?.name ?? '', userEmail: user?.email ?? '', signedIn: !!userId, exercises: [], programs: [], nextDayId: null, lastWorkout: null, history: null, foods: [], dietPlans: [], section: storage.readSection() });
   resetView();
   if (userId) {
     training.restoreWorkout(userId);
